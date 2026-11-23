@@ -1001,8 +1001,8 @@ function switchTab(id) {
 }
 function onEnterTab(id) {
   if (id === 'tab-user') { if (Date.now() - S.lastBoot > 60000 || !S.itemsLoaded) loadBootstrap(); }
-  if (id !== 'tab-user' && !S.itemsLoaded) loadBootstrap();
-  else if (id === 'tab-history') loadHistory();
+  if (id !== 'tab-user' && !S.itemsLoaded) loadBootstrap();   // โหลดรายการของคลังไว้ล่วงหน้า (ไม่ข้ามการโหลดของหน้านั้น)
+  if (id === 'tab-history') loadHistory();
   else if (id === 'tab-admin') { renderAdmin(); loadAdmin(); }
   else if (id === 'tab-stock') { renderStock(); loadStock(); }
   else if (id === 'tab-po') { renderPO(); loadPOSetup(); if (S.po.view === 'list') loadPOList(); }
@@ -1436,8 +1436,8 @@ function renderReports() {
     '</tbody></table></div>').join('') : empty('ไม่มีข้อมูลในรอบนี้');
 
   $('#repDept').innerHTML = R.depts.length ? R.depts.map(g =>
-    '<h3 class="sec">' + esc(g.dept) + ' <span class="muted">(' + esc(g.round) + ')</span></h3><div class="table-wrap"><table class="t rtable"><thead><tr><th>รายการพัสดุ</th><th>พนักงานที่เบิก</th><th class="c" style="width:110px">จำนวน</th><th class="c" style="width:90px">หน่วย</th></tr></thead><tbody>' +
-    g.items.map(i => '<tr><td data-label="รายการพัสดุ" class="em">' + esc(i.name) + '</td><td data-label="ผู้เบิก" class="muted">' + esc(i.staff) + '</td><td class="c num" data-label="จำนวน" style="color:var(--primary)">' + nf(i.qty) + '</td><td class="c muted" data-label="หน่วย">' + esc(safeUnit(i.unit)) + '</td></tr>').join('') +
+    '<h3 class="sec">' + esc(g.dept) + ' <span class="muted">(' + esc(g.round) + ')</span></h3><div class="table-wrap"><table class="t rtable"><thead><tr>' + (isDrug() ? '<th style="width:120px">รหัสสินค้า</th>' : '') + '<th>รายการพัสดุ</th><th>พนักงานที่เบิก</th><th class="c" style="width:110px">จำนวน</th><th class="c" style="width:90px">หน่วย</th></tr></thead><tbody>' +
+    g.items.map(i => '<tr>' + (isDrug() ? '<td data-label="รหัสสินค้า" class="muted" style="font-family:ui-monospace,Consolas,monospace">' + esc(i.sku || '-') + '</td>' : '') + '<td data-label="รายการพัสดุ" class="em">' + esc(i.name) + '</td><td data-label="ผู้เบิก" class="muted">' + esc(i.staff) + '</td><td class="c num" data-label="จำนวน" style="color:var(--primary)">' + nf(i.qty) + '</td><td class="c muted" data-label="หน่วย">' + esc(safeUnit(i.unit)) + '</td></tr>').join('') +
     '</tbody></table></div>').join('') : empty('ไม่มีข้อมูลเบิกของแผนก');
 }
 function setRepTab(k) {
@@ -1726,8 +1726,11 @@ function printReport() {
     if (!R.depts.length) return dialog({ icon:'info', title:'ไม่พบข้อมูล', text:'ไม่มีข้อมูลสำหรับพิมพ์รายงานนี้' });
     R.depts.forEach(g => {
       body += '<h3 class="sec">' + esc(g.dept) + ' <small>(' + esc(g.round) + ')</small></h3>' +
-        ptable([{ h:'ลำดับ', w:'8%', c:'c' }, { h:'รายการพัสดุ', w:'40%' }, { h:'ผู้เบิก', w:'25%' }, { h:'จำนวน', w:'14%', c:'c' }, { h:'หน่วย', w:'13%', c:'c' }],
-          g.items.map((i, n) => [n + 1, esc(i.name), esc(i.staff), '<b>' + nf(i.qty) + '</b>', esc(safeUnit(i.unit))]));
+        (isDrug()
+          ? ptable([{ h:'ลำดับ', w:'9%', c:'c' }, { h:'รหัสสินค้า', w:'13%' }, { h:'รายการยา/เวชภัณฑ์', w:'34%' }, { h:'ผู้เบิก', w:'20%' }, { h:'จำนวน', w:'12%', c:'c' }, { h:'หน่วย', w:'12%', c:'c' }],
+              g.items.map((i, n) => [n + 1, esc(i.sku || '-'), esc(i.name), esc(i.staff), '<b>' + nf(i.qty) + '</b>', esc(safeUnit(i.unit))]))
+          : ptable([{ h:'ลำดับ', w:'8%', c:'c' }, { h:'รายการพัสดุ', w:'40%' }, { h:'ผู้เบิก', w:'25%' }, { h:'จำนวน', w:'14%', c:'c' }, { h:'หน่วย', w:'13%', c:'c' }],
+              g.items.map((i, n) => [n + 1, esc(i.name), esc(i.staff), '<b>' + nf(i.qty) + '</b>', esc(safeUnit(i.unit))])));
     });
   }
   openPrint(printShell(title, '<div class="paper">' + lh(title, nowMeta()) + body + signBlock('ผู้จัดทำรายงาน', 'หัวหน้าฝ่ายพัสดุ') + '</div>'));
