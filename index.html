@@ -429,6 +429,13 @@ body.store-drug .appbar{background:radial-gradient(220px 140px at 88% 20%,rgba(2
 .lot-table td{padding:9px 10px;border-bottom:1px solid var(--outline-v)}
 .lot-table .r{text-align:right}
 .alert-item.exp{background:#FFF0E3;color:#B5481B}
+.rd-list{display:grid;gap:8px;margin-top:16px;max-height:min(52vh,420px);overflow:auto;padding:2px}
+.rd-opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--bg);border:2px solid transparent;cursor:pointer;text-align:left}
+.rd-opt:has(input:checked){border-color:var(--primary);background:var(--primary-c)}
+.rd-opt.dis{opacity:.55;cursor:not-allowed}
+.rd-opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--primary);flex:none}
+.rd-opt b{display:block;color:var(--primary);font-size:15px}
+.rd-opt small{display:block;color:var(--on-surface-2);font-size:13px;line-height:1.5;margin-top:2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 body:not(.store-drug) .drug-only{display:none!important}
 @media print{
@@ -679,7 +686,7 @@ body:not(.store-drug) .drug-only{display:none!important}
 
         <div class="card">
           <div class="card-body split">
-            <div><span class="ibub coral"><svg class="ic"><use href="#i-trash"/></svg></span><div><h2>ปิดรอบเบิก (Reset)</h2><p class="muted">ย้ายใบเบิกที่จ่ายแล้วและไม่อนุมัติไปเก็บที่ Archive เพื่อเริ่มสะสมยอดรอบใหม่ ย้อนกลับไม่ได้</p></div></div>
+            <div><span class="ibub coral"><svg class="ic"><use href="#i-trash"/></svg></span><div><h2>ปิดรอบเบิก (Reset)</h2><p class="muted">เลือกรอบที่จะปิด รวมถึงรอบเก่าที่ลืมปิด ใบเบิกที่จ่ายแล้วและไม่อนุมัติของรอบนั้นจะย้ายไปเก็บที่ Archive ย้อนกลับไม่ได้</p></div></div>
             <button class="btn danger-t" data-act="archive"><svg class="ic"><use href="#i-trash"/></svg>ปิดรอบเบิก</button>
           </div>
         </div>
@@ -1370,11 +1377,42 @@ async function saveRound() {
   S.round = res.currentRound; applyRound();
   dialog({ icon:'success', title:'บันทึกสำเร็จ', html:'เปลี่ยนรอบเบิกปัจจุบันเป็น <b>' + esc(v) + '</b> แล้ว<br>ทุกแผนกจะเบิกได้เฉพาะรอบนี้' });
 }
+// ปิดรอบ: เลือกรอบที่ค้าง (เช่น ลืมปิดรอบก่อน) หรือปิดทุกรอบ
 async function archiveRound() {
-  const r = await dialog({ icon:'warning', title:'ปิดรอบเบิก (Reset)?', html:'ย้ายใบเบิกที่ <b>จ่ายแล้วและไม่อนุมัติ</b> ไปเก็บที่ Archive<br>และเริ่มสะสมยอดรายงานใหม่<br><br><span style="color:var(--error)">การกระทำนี้ย้อนกลับไม่ได้</span>', confirmText:'ยืนยันปิดรอบเบิก', cancelText:'ยกเลิก', danger:true });
+  const sum = await call('getRoundSummary', [], { token:true, busy:true });
+  if (!sum.ok) return showError(sum);
+  const rounds = sum.rounds || [];
+  if (!rounds.some(x => x.issued + x.rejected > 0)) return dialog({ icon:'info', title:'ยังไม่มีรายการให้ปิดรอบ', text:'ไม่มีใบเบิกที่จ่ายแล้วหรือไม่อนุมัติค้างอยู่ใน' + storeName() });
+  const fmtD = d => d ? new Date(d).toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'2-digit' }) : '';
+  const done = x => x.issued + x.rejected;
+  const opt = (val, title, sub, on, dis) => '<label class="rd-opt' + (dis ? ' dis' : '') + '"><input type="radio" name="rdPick" value="' + esc(val) + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '><span><b>' + title + '</b><small>' + sub + '</small></span></label>';
+  const firstOpen = rounds.find(x => done(x) > 0);
+  const html = rounds.map(x => opt(x.round,
+      esc(x.round) + (x.round === sum.currentRound ? ' <span class="chip tonal" style="min-height:22px;padding:0 8px;font-size:12px">รอบปัจจุบัน</span>' : ''),
+      'ปิดได้ ' + nf(done(x)) + ' รายการ (จ่ายแล้ว ' + nf(x.issued) + ' · ไม่อนุมัติ ' + nf(x.rejected) + ')' +
+        (x.pending ? ' · <span style="color:var(--error)">รอตรวจสอบ ' + nf(x.pending) + ' จะยังค้าง</span>' : '') +
+        (x.first ? '<br>ใบเบิกวันที่ ' + esc(fmtD(x.first)) + (x.last && fmtD(x.last) !== fmtD(x.first) ? ' – ' + esc(fmtD(x.last)) : '') : ''),
+      x === firstOpen, done(x) === 0)).join('') +
+    (rounds.filter(x => done(x) > 0).length > 1 ? opt('*all*', 'ปิดทุกรอบพร้อมกัน', 'ปิดได้ ' + nf(rounds.reduce((a, x) => a + done(x), 0)) + ' รายการจากทุกรอบ', false, false) : '');
+  const picked = await new Promise(resolve => {
+    let val = null;
+    const m = modal('<h2>เลือกรอบที่จะปิด</h2><div class="d-body">' + esc(storeName()) + '<br>ย้ายใบเบิกที่จ่ายแล้วและไม่อนุมัติของรอบที่เลือกไปเก็บที่ Archive</div>' +
+      '<div class="rd-list" role="radiogroup">' + html + '</div>' +
+      '<div class="d-actions"><button class="btn text" data-rd="0">ยกเลิก</button><button class="btn danger" data-rd="1">' + ico('trash') + 'ปิดรอบที่เลือก</button></div>', () => resolve(val));
+    m.el.addEventListener('click', e => {
+      const b = e.target.closest('[data-rd]'); if (!b) return;
+      if (b.dataset.rd === '1') { const c = $('input[name=rdPick]:checked', m.el); if (!c) return; val = c.value; }
+      m.close();
+    });
+  });
+  if (!picked) return;
+  const label = picked === '*all*' ? 'ทุกรอบ' : 'รอบ "' + picked + '"';
+  const sel = rounds.find(x => x.round === picked);
+  const r = await dialog({ icon:'warning', title:'ยืนยันปิด' + label + '?', danger:true, confirmText:'ยืนยันปิดรอบ', cancelText:'ยกเลิก',
+    html:esc(storeName()) + '<br>ย้าย <b>' + nf(sel ? done(sel) : rounds.reduce((a, x) => a + done(x), 0)) + ' รายการ</b> ไปเก็บที่ Archive<br>รายงานสรุปและตัวเลือกยอดเบิกในใบสั่งซื้อของ' + esc(label) + 'จะหายไป<br><br><span style="color:var(--error)">การกระทำนี้ย้อนกลับไม่ได้</span>' });
   if (!r.confirmed) return;
-  const res = await call('archiveRecords', [], { token:true, busy:true, timeout:90000 });
-  if (res.ok) { applyAdmin(res.data); S.hist.rows = []; dialog({ icon:'success', title:'สำเร็จ', text:res.message }); }
+  const res = await call('archiveRecords', [picked === '*all*' ? '' : picked], { token:true, busy:true, timeout:90000 });
+  if (res.ok) { applyAdmin(res.data); S.hist.rows = []; S.po.at = 0; dialog({ icon:'success', title:'ปิดรอบสำเร็จ', text:res.message }); }
   else showError(res, 'แจ้งเตือน');
 }
 
