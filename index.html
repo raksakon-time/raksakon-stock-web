@@ -410,9 +410,8 @@ details.vend .field input{background:#fff}
 .store-opt b{display:block;font-family:'Prompt','Sarabun',sans-serif;font-size:18px;font-weight:600;color:var(--primary)}
 .store-opt small{color:var(--on-surface-2);font-size:13.5px}
 .store-opt.cssd .si{background:linear-gradient(135deg,#1A9C91 0%,#00776F 55%,#005B55 100%)}
-.cssd-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.cssd-row select{flex:1;min-width:110px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--peri);background:#fff;color:var(--primary);font:inherit;font-weight:600}
-.cssd-row a.btn{text-decoration:none}
+.cssd-form{display:contents}
+.store-opt.cssd:disabled{opacity:.6;cursor:progress}
 .store-badge{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:2px 12px;border-radius:15px;font-size:13px;font-weight:700;background:var(--primary-c);color:var(--primary);vertical-align:middle}
 .store-badge .ic{width:15px;height:15px}
 .store-badge.drug{background:var(--accent-c);color:#B22C33}
@@ -1043,17 +1042,37 @@ function resetStoreData() {
   S.po = { setup:null, at:0, items:[], bySku:{}, sup:'', drafts:{}, view:'new', list:null, cache:{} };
   renderCart();
 }
-// แบบฟอร์มเบิกของหน่วยจ่ายกลาง (CSSD) เป็นอีกระบบหนึ่ง เปิดแท็บใหม่และเลือกหน่วยงานให้ผ่าน ?dept=
+// แบบฟอร์มเบิกของหน่วยจ่ายกลาง (CSSD) เป็นอีกระบบหนึ่ง เปิดแท็บใหม่
 const CSSD_URL = 'https://script.google.com/macros/s/AKfycbxy609_k02lbpoTRwuXdqsJToVQ2Tzsjc8TqoYdiSv_i_0ya-w6DU8s0CFxq38-Gki-Cg/exec';
-const CSSD_UNITS = [['OPD', 'OPD'], ['IPD', 'IPD'], ['OR-LR', 'OR']];
-const cssdLink = dept => CSSD_URL + '?dept=' + encodeURIComponent(dept);
+// เบิกจ่ายกลางได้เฉพาะแผนกเหล่านี้ แผนกอื่นเห็นแค่ปุ่มพัสดุและยา
+const CSSD_DEPTS = ['OPD', 'IPD', 'OR-LR'];
+// ตั๋วเข้าใช้ฟอร์มจ่ายกลาง: ขอตอนแผนกเข้าสู่ระบบสำเร็จ จะได้ไม่ต้องใส่รหัสซ้ำ (เก็บแค่ตั๋ว ไม่เก็บรหัสผ่าน)
+let cssdTicket = '', cssdSeq = 0, cssdWait = Promise.resolve();
+function cssdSignOut() { cssdSeq++; cssdTicket = ''; cssdWait = Promise.resolve(); store.del('cssd'); }
+function cssdSignIn(dept, pass) {
+  cssdSignOut();
+  const seq = cssdSeq;
+  const ask = fetch(CSSD_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ dept, pass }) })
+    .then(r => r.json()).then(r => { if (seq === cssdSeq && r.ok) { cssdTicket = r.token; store.set('cssd', r.token); } }).catch(() => {});
+  // ระบบจ่ายกลางตอบช้าเกินไป ให้กดเข้าหน้าเบิกแบบใส่รหัสได้เลย ไม่ค้างรอ
+  cssdWait = Promise.race([ask, new Promise(done => setTimeout(done, 15000))]);
+}
 function cssdCard() {
-  if (S.dept === 'หน่วยจ่ายกลาง') return '';
-  const mine = CSSD_UNITS.some(u => u[0] === S.dept) ? S.dept : CSSD_UNITS[0][0];
-  return '<div class="store-opt cssd"><span class="si">' + ico('shield') + '</span><span style="flex:1"><b>เบิกของจ่ายกลาง</b><small>ห่อเครื่องมือปลอดเชื้อ ชุดทำแผล และผ้า</small>' +
-    '<span class="cssd-row"><select id="cssdUnit" aria-label="หน่วยงานที่เบิกของจ่ายกลาง">' +
-    CSSD_UNITS.map(u => '<option value="' + u[0] + '"' + (u[0] === mine ? ' selected' : '') + '>เบิก ' + u[1] + '</option>').join('') +
-    '</select><a class="btn filled" id="cssdGo" href="' + cssdLink(mine) + '" target="_blank" rel="noopener">ไปหน้าเบิก</a></span></span></div>';
+  if (!CSSD_DEPTS.includes(S.dept)) return '';
+  return '<form class="cssd-form" method="post" target="_blank" rel="noopener" action="' + CSSD_URL + '?dept=' + encodeURIComponent(S.dept) + '">' +
+    '<input type="hidden" name="sso"><button class="store-opt cssd" type="submit" disabled><span class="si">' + ico('shield') + '</span><span>' +
+    '<b>เบิกของจ่ายกลาง · ' + esc(S.dept === 'OR-LR' ? 'OR' : S.dept) + '</b><small>กำลังเตรียมเข้าระบบ…</small></span></button></form>';
+}
+// เติมตั๋วลงในปุ่มเมื่อพร้อม ถ้าไม่ได้ตั๋ว ปุ่มยังใช้ได้ แต่หน้าเบิกจะถามรหัสแผนก
+function cssdReady(root) {
+  const f = root.querySelector('.cssd-form');
+  if (!f) return;
+  cssdWait.then(() => {
+    const t = cssdTicket || store.get('cssd') || '';
+    f.querySelector('[name=sso]').value = t;
+    f.querySelector('button').disabled = false;
+    f.querySelector('small').textContent = t ? 'ห่อเครื่องมือปลอดเชื้อและผ้า · เข้าได้เลยไม่ต้องใส่รหัสซ้ำ' : 'ห่อเครื่องมือปลอดเชื้อและผ้า · ใส่รหัสแผนกในหน้าเบิก';
+  });
 }
 // popup เลือกคลังหลังแผนกเข้าสู่ระบบ คืน 'gen' | 'drug' | null (ยกเลิก)
 function chooseStore(current) {
@@ -1068,7 +1087,7 @@ function chooseStore(current) {
       '</div><div class="d-actions"><button class="btn text" data-st="">' + (current ? 'ยกเลิก' : 'กลับไปหน้าเข้าสู่ระบบ') + '</button></div>',
       () => resolve(picked));
     m.el.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; picked = b.dataset.st || null; m.close(); });
-    m.el.addEventListener('change', e => { if (e.target.id === 'cssdUnit') m.el.querySelector('#cssdGo').href = cssdLink(e.target.value); });
+    cssdReady(m.el);
   });
 }
 async function switchStore() {
@@ -1094,6 +1113,7 @@ function restoreSession() {
 
 function logoutNow() {
   store.del('dept'); store.del('token'); store.del('tab'); store.del('store');
+  cssdSignOut();
   resetStoreData();
   document.body.classList.remove('store-drug');
   Object.assign(S, { store:'gen', dept:'', isAdmin:false, token:'', cart:[], cartKey:null, pending:[], reports:null, stock:[], stockLoaded:false, hist:{ rows:[], total:0, truncated:false } });
@@ -1115,6 +1135,7 @@ async function doDeptLogin() {
   const res = await call('loginDepartment', [dept, pass], { busy:true });
   if (!res.ok) return showError(res, 'เข้าสู่ระบบไม่สำเร็จ');
   S.dept = dept;
+  if (CSSD_DEPTS.includes(dept)) cssdSignIn(dept, pass);
   const st = await chooseStore(null);
   if (!st) { S.dept = ''; return; }
   if (st !== S.store) resetStoreData();
