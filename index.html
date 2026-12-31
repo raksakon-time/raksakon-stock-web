@@ -409,6 +409,10 @@ details.vend .field input{background:#fff}
 .store-opt .si .ic{width:26px;height:26px}
 .store-opt b{display:block;font-family:'Prompt','Sarabun',sans-serif;font-size:18px;font-weight:600;color:var(--primary)}
 .store-opt small{color:var(--on-surface-2);font-size:13.5px}
+.store-opt.cssd .si{background:linear-gradient(135deg,#1A9C91 0%,#00776F 55%,#005B55 100%)}
+.cssd-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cssd-row select{flex:1;min-width:110px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--peri);background:#fff;color:var(--primary);font:inherit;font-weight:600}
+.cssd-row a.btn{text-decoration:none}
 .store-badge{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:2px 12px;border-radius:15px;font-size:13px;font-weight:700;background:var(--primary-c);color:var(--primary);vertical-align:middle}
 .store-badge .ic{width:15px;height:15px}
 .store-badge.drug{background:var(--accent-c);color:#B22C33}
@@ -1039,6 +1043,18 @@ function resetStoreData() {
   S.po = { setup:null, at:0, items:[], bySku:{}, sup:'', drafts:{}, view:'new', list:null, cache:{} };
   renderCart();
 }
+// แบบฟอร์มเบิกของหน่วยจ่ายกลาง (CSSD) เป็นอีกระบบหนึ่ง เปิดแท็บใหม่และเลือกหน่วยงานให้ผ่าน ?dept=
+const CSSD_URL = 'https://script.google.com/macros/s/AKfycbxy609_k02lbpoTRwuXdqsJToVQ2Tzsjc8TqoYdiSv_i_0ya-w6DU8s0CFxq38-Gki-Cg/exec';
+const CSSD_UNITS = [['OPD', 'OPD'], ['IPD', 'IPD'], ['OR-LR', 'OR']];
+const cssdLink = dept => CSSD_URL + '?dept=' + encodeURIComponent(dept);
+function cssdCard() {
+  if (S.dept === 'หน่วยจ่ายกลาง') return '';
+  const mine = CSSD_UNITS.some(u => u[0] === S.dept) ? S.dept : CSSD_UNITS[0][0];
+  return '<div class="store-opt cssd"><span class="si">' + ico('shield') + '</span><span style="flex:1"><b>เบิกของจ่ายกลาง</b><small>ห่อเครื่องมือปลอดเชื้อ ชุดทำแผล และผ้า</small>' +
+    '<span class="cssd-row"><select id="cssdUnit" aria-label="หน่วยงานที่เบิกของจ่ายกลาง">' +
+    CSSD_UNITS.map(u => '<option value="' + u[0] + '"' + (u[0] === mine ? ' selected' : '') + '>เบิก ' + u[1] + '</option>').join('') +
+    '</select><a class="btn filled" id="cssdGo" href="' + cssdLink(mine) + '" target="_blank" rel="noopener">ไปหน้าเบิก</a></span></span></div>';
+}
 // popup เลือกคลังหลังแผนกเข้าสู่ระบบ คืน 'gen' | 'drug' | null (ยกเลิก)
 function chooseStore(current) {
   return new Promise(resolve => {
@@ -1048,9 +1064,11 @@ function chooseStore(current) {
       '<div class="store-pick">' +
         '<button class="store-opt" data-st="gen"><span class="si">' + ico('box') + '</span><span><b>เบิกพัสดุทั่วไป</b><small>วัสดุสำนักงาน ของใช้ งานบ้าน งานช่าง</small></span></button>' +
         '<button class="store-opt drug" data-st="drug"><span class="si">' + ico('pill') + '</span><span><b>เบิกยาและเวชภัณฑ์</b><small>ยา เวชภัณฑ์ และวัสดุการแพทย์</small></span></button>' +
+        cssdCard() +
       '</div><div class="d-actions"><button class="btn text" data-st="">' + (current ? 'ยกเลิก' : 'กลับไปหน้าเข้าสู่ระบบ') + '</button></div>',
       () => resolve(picked));
     m.el.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; picked = b.dataset.st || null; m.close(); });
+    m.el.addEventListener('change', e => { if (e.target.id === 'cssdUnit') m.el.querySelector('#cssdGo').href = cssdLink(e.target.value); });
   });
 }
 async function switchStore() {
