@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หน่วยจ่ายกลาง CSSD - รพ.รักษ์สกล</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  :root { --navy:#0b2a4a; --teal:#00776f; --tint:#e6f3f2; --bg:#f4f7fb; --line:#e2e8f0; --ink:#1e2b3a; --mute:#64748b; --pink:#e64894; }
+  html, body { height: 100%; }
+  body { font-family: 'Anuphan', Tahoma, sans-serif; margin: 0; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; background: #fff; border-bottom: 3px solid var(--pink); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo { width: 108px; height: 48px; flex: none; }
+  #home { max-width: none; margin: -20px -24px -40px; }
+  .hero2 { position: relative; overflow: hidden; min-height: 430px; padding: 44px 36px 90px; background: #24356c; color: #fff; }
+  .hero2 > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+  .hero2::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(20,30,64,.94) 0%, rgba(30,44,92,.8) 42%, rgba(37,53,108,.35) 76%, rgba(37,53,108,.25) 100%), linear-gradient(180deg, transparent 65%, rgba(42,60,118,.85) 100%); }
+  .hero2 .in { position: relative; z-index: 2; max-width: 620px; }
+  .hero-eye { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); font-size: 13px; }
+  .hero2 h2 { font-size: 40px; line-height: 1.3; margin: 16px 0 10px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.3); }
+  .hero2 p { margin: 0; font-size: 16px; line-height: 1.65; color: rgba(255,255,255,.92); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .hero-actions button { min-height: 50px; padding: 0 24px; border-radius: 16px; border: 1px solid #fff; background: #fff; color: #2a3c76; font-size: 16px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,.2); }
+  .hero-actions button.ghost { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.4); box-shadow: none; }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 18px; font-size: 13px; color: rgba(255,255,255,.85); }
+  .photo-change { position: absolute; z-index: 3; right: 14px; top: 14px; margin: 0; padding: 4px 14px; border-radius: 999px; background: rgba(255,255,255,.88); color: #2a3c76; cursor: pointer; font-size: 13px; }
+  .photo-change:focus-within { outline: 3px solid #7cc4bd; }
+  .over { position: relative; z-index: 2; margin-top: -40px; border-radius: 28px 28px 0 0; background: #fff; padding: 28px 28px 60px; }
+  .block { max-width: 1040px; border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 4px; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(42,60,118,.07); }
+  .block h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 17px; color: var(--navy); }
+  .block h3 i { font-style: normal; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: #2a3c76; color: #fff; font-size: 13px; }
+  .quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .quick button { text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fff; color: var(--navy); font-weight: 600; }
+  .quick button small { display: block; font-weight: 400; color: var(--mute); }
+  .quick button:hover { border-color: #2a3c76; }
+  .photofile { position: absolute; width: 1px; height: 1px; min-width: 0; padding: 0; opacity: 0; }
+  button.tile { text-align: left; border-color: var(--line); color: var(--mute); border-radius: 14px; }
+  button.tile:hover { border-color: #e64894; }
+  .report-logo { width: 140px; height: 62px; }
+  .brand b { display: block; font-size: 18px; color: var(--navy); line-height: 1.45; }
+  .brand small, #today { color: var(--mute); font-size: 13px; }
+  .shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 200px 210px minmax(0, 1fr); }
+  .rail, nav, main { overflow-y: auto; }
+  button { font: inherit; padding: 9px 16px; border: 1px solid var(--teal); background: #fff; color: var(--teal); border-radius: 8px; cursor: pointer; }
+  button.main { background: var(--teal); color: #fff; }
+  button:disabled { opacity: .5; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #7cc4bd; outline-offset: 1px; }
+
+  .rail { background: var(--navy); color: #fff; padding: 14px 10px; }
+  .rail h2, nav h2 { font-size: 13px; margin: 0 0 10px 6px; font-weight: 600; opacity: .8; }
+  .rail h2 { color: #fff; }
+  .rail ol { list-style: none; margin: 0; padding: 0; }
+  .rail li { position: relative; padding: 0 0 5px 18px; }
+  .rail li::before { content: ''; position: absolute; left: 1px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); z-index: 1; }
+  .rail li::after { content: ''; position: absolute; left: 5px; top: 21px; bottom: -11px; width: 2px; background: rgba(255,255,255,.2); }
+  .rail li:last-child::after { display: none; }
+  .z-dirty { --dot: #ff8a80; } .z-clean { --dot: #6ec6ff; } .z-ask { --dot: #ffd166; } .z-ok { --dot: #69db9a; }
+  .rail li button, .rail li div { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 14px; line-height: 1.5; }
+  .rail li small { display: block; font-size: 11.5px; opacity: .7; }
+  .rail li button:hover { background: rgba(255,255,255,.1); }
+  .rail li button.on { background: #fff; color: var(--navy); font-weight: 700; }
+  .rail button:disabled, nav button:disabled { opacity: 1; }
+  .legend { font-size: 11.5px; margin: 10px 6px; opacity: .85; line-height: 1.7; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); margin-right: 6px; }
+  .rail .full { width: 100%; font-size: 13px; background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+
+  nav { background: #fff; border-right: 1px solid var(--line); padding: 14px 10px; }
+  nav h2 { color: var(--mute); }
+  nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-radius: 10px; padding: 9px 8px; margin-bottom: 4px; color: var(--ink); }
+  nav button:hover { background: var(--bg); }
+  nav button.on { background: var(--tint); color: var(--teal); box-shadow: inset 3px 0 0 var(--teal); }
+  nav .num { flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--bg); color: var(--navy); display: grid; place-items: center; font-weight: 700; }
+  nav button.on .num { background: var(--teal); color: #fff; }
+  nav .txt { flex: 1; min-width: 0; font-weight: 600; line-height: 1.5; }
+  nav .txt small { display: block; font-weight: 400; font-size: 11.5px; color: var(--mute); }
+  nav .badge { flex: none; min-width: 20px; padding: 0 6px; border-radius: 10px; background: #b42318; color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
+  nav .badge:empty { display: none; }
+  nav hr { border: 0; border-top: 1px solid var(--line); margin: 10px 4px; }
+
+  main { padding: 20px 24px 40px; }
+  main > * { max-width: 1040px; }
+  h1 { margin: 0; font-size: 22px; color: var(--navy); }
+  .pagehead { margin-bottom: 14px; } .pagehead p { margin: 2px 0 0; color: var(--mute); font-size: 14px; }
+  section { display: none; } section.on { display: block; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; overflow-x: auto; box-shadow: 0 1px 3px rgba(11,42,74,.06); }
+  h2 { font-size: 16px; margin: 0 0 12px; color: var(--navy); }
+  label { display: inline-block; margin: 0 12px 12px 0; font-size: 13.5px; color: var(--mute); }
+  input, select { font: inherit; display: block; height: 42px; padding: 8px 10px; margin-top: 3px; border: 1px solid #cbd5e1; border-radius: 8px; min-width: 170px; background: #fff; color: var(--ink); }
+  input[type=checkbox] { display: inline; min-width: 0; height: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: #f1f5f9; color: var(--navy); font-weight: 600; }
+  th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; }
+  td input, td select { margin: 0; height: 36px; }
+  /* หัวกลุ่มแผนกในใบเบิกรอจ่าย */
+  #tReq tr.grp td { background: #e6f4f2; border-top: 14px solid #fff; border-bottom: 2px solid var(--teal); }
+  #tReq tr.grp b { font-size: 17px; color: var(--navy); }
+  #tReq tr.grp em { font-style: normal; font-weight: 700; font-size: 12px; color: #fff; background: #b42318; border-radius: 10px; padding: 1px 9px; margin-left: 8px; }
+  #tReq tr.grp span { margin: 0 14px 0 10px; color: var(--mute); }
+  #tReq button { white-space: nowrap; }
+  #tReq td:last-child { white-space: nowrap; }
+  .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; border-bottom: 2px solid var(--teal); }
+  .subtabs button { border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; color: var(--mute); font-weight: 600; padding: 10px 20px; }
+  .subtabs button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .subtabs .badge { display: inline-block; min-width: 20px; margin-left: 8px; padding: 0 6px; border-radius: 10px; background: #b42318; color: #fff; font-size: 12px; }
+  .subtabs .badge:empty { display: none; }
+  .qtygrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .qtygrid label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 8px 6px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink); line-height: 1.5; }
+  .qtygrid input { flex: none; width: 72px; min-width: 0; margin: 0; height: 38px; text-align: center; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 13px; color: var(--mute); }
+  .tile b { display: block; font-size: 28px; color: var(--navy); line-height: 1.45; }
+  .bad, .tile b.bad { color: #b42318; font-weight: bold; } .warn, .tile b.warn { color: #9a6200; font-weight: bold; }
+  #pops { position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(420px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+  #msg, #alert { display: none; background: #fff; border-radius: 16px; padding: 18px 20px; text-align: center; white-space: pre-line; box-shadow: 0 16px 48px rgba(11,42,74,.28); border: 1px solid var(--line); border-top: 6px solid var(--teal); }
+  #msg.busy, #msg.ok, #alert.on { display: block; }
+  #alert { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 9; width: min(460px, calc(100vw - 32px)); cursor: pointer; }
+  #msg::before, #alert::before { display: block; width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 50%; font-size: 28px; font-weight: 700; line-height: 48px; color: #fff; }
+  #msg.ok { border-top-color: #1e7a45; } #msg.ok::before { content: '\2713'; background: #1e7a45; }
+  #msg.busy::before { content: ''; width: 40px; height: 40px; border: 5px solid var(--tint); border-top-color: var(--teal); animation: spin .8s linear infinite; }
+  #alert { border-top-color: #b42318; pointer-events: auto; max-height: 60vh; overflow-y: auto; } #alert::before { content: '!'; background: #b42318; width: 36px; height: 36px; line-height: 36px; font-size: 22px; margin-bottom: 4px; }
+  #msg b, #alert b { display: block; font-size: 20px; color: var(--navy); }
+  #alert p { margin: 6px 0 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 6; background: linear-gradient(90deg, transparent, var(--teal), transparent) no-repeat; background-size: 40% 100%; animation: load 1s linear infinite; }
+  @keyframes load { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+  .label { width: 80mm; height: 50mm; border: 1px dashed #888; background: #fff; padding: 1.5mm 7mm 1.5mm 2mm; display: inline-flex; flex-direction: column; margin: 2mm; overflow: hidden; font-family: Tahoma, sans-serif; font-size: 7.5pt; line-height: 1.25; color: #000; }
+  /* โลโก้ รพ. หน้าชื่อห่อ พิมพ์เป็นสีดำเพราะเครื่องสติ๊กเกอร์พิมพ์สีเดียว */
+  .label { --logo-fill: #000; }
+  .label b.name { display: flex; align-items: center; gap: 1.5mm; font-size: 11pt; line-height: 1.2; white-space: nowrap; overflow: hidden; border-bottom: 0.3mm solid #000; }
+  .label b.name span { min-width: 0; overflow: hidden; }
+  /* โลโก้และ QR อยู่คอลัมน์ซ้าย ชื่อห่อและรายการอยู่ขวา */
+  .label .top { display: flex; gap: 2mm; flex: 1; min-height: 0; }
+  .label .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .label .side svg { display: block; width: 11.2mm; height: 5mm; margin: 0 auto 0.8mm; }
+  .label .list { flex: 1; min-width: 0; min-height: 0; margin-top: 0.5mm; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5mm; align-content: start; }
+  .label .list.one { grid-template-columns: 1fr; }
+  .label .side { width: 18mm; flex: none; text-align: center; font-size: 6pt; font-weight: bold; }
+  .label .qr { width: 18mm; height: 18mm; }
+  .label .qr img, .label .qr canvas { width: 18mm !important; height: 18mm !important; }
+  .label .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2mm; border-top: 0.3mm solid #000; white-space: nowrap; }
+  .label .foot > div { overflow: hidden; }
+  .label .foot .full { grid-column: 1 / -1; }
+  .label .exp { font-size: 9pt; font-weight: bold; }
+  .label .copy { font-size: 8pt; border: 0.3mm solid #000; margin-top: 0.5mm; }
+  .label.pair { position: relative; display: grid; grid-template-columns: 33.5mm 34.5mm; column-gap: 3mm; }
+  .label.pair::after { content: ""; position: absolute; left: 36.8mm; top: 0; bottom: 0; border-left: 0.2mm dashed #000; }
+  .label .half { display: flex; flex-direction: column; align-items: center; min-width: 0; overflow: hidden; font-size: 7pt; line-height: 1.3; }
+  .label .half b.name { display: block; font-size: 8.5pt; border: 0; white-space: normal; text-align: center; }
+  .label .half b.name svg { width: 8mm; height: 3.56mm; vertical-align: -0.7mm; margin-right: 1mm; }
+  .label .half .qr, .label .half .qr img, .label .half .qr canvas { width: 16mm !important; height: 16mm !important; }
+  .label .half .qr { margin: 0.5mm 0; }
+  .label .half small { font-size: 6pt; font-weight: bold; white-space: nowrap; }
+  .label .half .copy { font-size: 6pt; margin: 0 0 0 1mm; padding: 0 0.5mm; }
+  .label .half .info { align-self: stretch; white-space: nowrap; }
+  .label .half .info div { overflow: hidden; text-overflow: ellipsis; }
+  .label .half .exp { font-size: 8pt; }
+  .confirm { border: 2px solid #b7791f; background: #fff8e6; border-radius: 8px; padding: 12px; margin: 10px 0; }
+  #printInfo { font-weight: 700; margin: 10px 0; }
+  [hidden] { display: none !important; }
+  .flow { max-width: 640px; margin: 0 auto; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .step { border: 2px solid; border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+  .dirty { background: #fde8e6; border-color: #b3261e; } .clean { background: #e3f0fb; border-color: #1c6ea4; } .sterile { background: #e2f4e8; border-color: #1e7a45; }
+  .ask { background: #fff4d6; border: 2px dashed #9a6200; border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+  .arrow { font-size: 20px; line-height: 1.3; color: #52656f; }
+  .report h3 { font-size: 15px; margin: 14px 0 6px; }
+  .sign { display: flex; justify-content: space-between; gap: 12px; margin-top: 36px; text-align: center; font-size: 13px; }
+  td select { min-width: 0; padding: 4px; }
+  #pLoad, #pPack { min-width: 280px; max-width: 100%; }
+  textarea { font: inherit; width: 100%; min-height: 70px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+
+  @media (max-width: 1100px) {
+    .shell { grid-template-columns: 168px 184px minmax(0, 1fr); }
+    main { padding: 14px 14px 30px; } .card { padding: 14px; }
+    #home { margin: -14px -14px -30px; }
+  }
+  @media (max-width: 820px) {
+    html, body { height: auto; } body { display: block; overflow: visible; }
+    .shell { display: block; }
+    .rail { overflow-x: auto; padding: 8px; } .rail h2, nav h2, .legend, nav hr, nav .txt small { display: none; }
+    .rail ol { display: flex; gap: 4px; } .rail li { flex: none; padding: 0 0 0 14px; } .rail li::after { display: none; } .rail li small { display: none; }
+    .rail .full { margin-top: 6px; }
+    nav { position: sticky; top: 0; z-index: 4; display: flex; gap: 4px; overflow-x: auto; overflow-y: hidden; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
+    nav button { width: auto; flex: none; margin: 0; }
+    main { overflow: visible; } #today { display: none; }
+    .hero2 { padding: 52px 18px 72px; min-height: 0; } .hero2 h2 { font-size: 30px; } .over { padding: 18px 14px 40px; } .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero2::before { background: linear-gradient(180deg, rgba(20,30,64,.7), rgba(37,53,108,.92)); }
+    .brand-logo { width: 81px; height: 36px; }
+    .qtygrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .qtygrid { grid-template-columns: 1fr; }
+  }
+  #slips { display: none; }
+  .slip .sh { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.3mm solid #000; white-space: nowrap; }
+  .slip .sh b { font-size: 11pt; }
+  .slip .dp { font-size: 12pt; font-weight: bold; white-space: nowrap; overflow: hidden; }
+  .slip .dp em { font-style: normal; font-size: 9pt; border: 0.4mm solid #000; padding: 0 1mm; margin-left: 2mm; }
+  .slip table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8.5pt; margin-top: 0.5mm; }
+  .slip td { padding: 0; border: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 4mm; }
+  .slip td.q { width: 9mm; text-align: right; font-weight: bold; overflow: visible; text-overflow: clip; }
+  .slip .iss td.q { width: 13mm; }
+  .slip .iss td.c { width: 24mm; font-size: 8pt; }
+  .slip .nt { max-height: 6.6mm; overflow: hidden; overflow-wrap: anywhere; }
+  .slip .sg { margin-top: auto; display: flex; gap: 2mm; white-space: nowrap; }
+  .slip .sg span { flex: 1; border-bottom: 0.2mm dotted #000; height: 5mm; line-height: 5mm; }
+  .rcpt { width: 100%; max-width: 72mm; padding: 1mm 3mm 6mm; background: #fff; color: #000; font-family: Tahoma, sans-serif; font-size: 9.5pt; line-height: 1.4; overflow-wrap: anywhere; page-break-after: always; }
+  .rcpt:last-child { page-break-after: auto; }
+  .rcpt tr, .rcpt .sg { break-inside: avoid; }
+  .rcpt .ct { text-align: center; border-bottom: 0.3mm solid #000; padding-bottom: 1mm; margin-bottom: 1.5mm; }
+  .rcpt .ct b { display: block; font-size: 12.5pt; }
+  .rcpt .dp { font-size: 14pt; font-weight: bold; }
+  .rcpt .dp em { font-style: normal; font-size: 10pt; border: 0.4mm solid #000; padding: 0 1.5mm; margin-left: 2mm; }
+  .rcpt table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 1.5mm 0; border-top: 0.3mm solid #000; }
+  .rcpt td { padding: 0.8mm 0; border: 0; border-bottom: 0.2mm dashed #000; vertical-align: top; }
+  .rcpt td.q { width: 10mm; text-align: right; font-weight: bold; white-space: nowrap; }
+  .rcpt td small { display: block; font-size: 8.5pt; }
+  .rcpt .sg { margin-top: 9mm; border-bottom: 0.2mm dotted #000; }
+  @media print {
+    body.pr-slip > * { display: none !important; }
+    body.pr-slip > #slips { display: block !important; }
+    html, body { height: auto; display: block; overflow: visible; }
+    header, .rail, nav, #pops, #alert, .noprint { display: none !important; }
+    .shell { display: block; } main { overflow: visible; } main > * { max-width: none; }
+    body, main { background: #fff; margin: 0; padding: 0; }
+    section { display: none; } section.on { display: block; } .card { border: 0; padding: 0; margin: 0; overflow: visible; box-shadow: none; } table { font-size: 11px; } th, td { padding: 3px; } .step, .ask { font-size: 12px; padding: 4px; } .arrow { font-size: 14px; line-height: 1.1; }
+    #labels { display: block; }
+    .label { border: 0; margin: 0; display: flex; page-break-after: always; }
+  }
+</style>
+<style id="pageSize"></style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="logo" viewBox="0 0 600 267"><path style="fill:var(--logo-fill,#e64894)" fill-rule="evenodd" d="M127 267C103 263 85 247 80 223C79 221 79 219 79 210C79 202 79 199 79 199C79 199 84 199 89 199L99 199 99 208C99 213 99 218 100 219C104 237 121 249 140 246C153 244 164 233 167 220C168 218 168 216 168 209C168 198 169 195 172 188C177 180 184 174 193 170C197 169 200 168 209 168C218 168 219 168 223 166C237 162 246 148 246 134C246 117 236 104 219 100L216 99 175 99C135 99 133 99 130 100C114 103 102 115 100 132C99 134 99 137 99 146L99 158 89 158L79 158 79 145C79 132 79 129 80 124C86 102 102 86 123 80C131 79 130 79 177 79L219 79 223 80C238 83 249 91 258 103C278 133 264 174 230 186C224 188 217 189 209 189C203 189 201 189 198 191C194 193 191 196 189 201C189 203 189 204 188 211C188 218 188 220 187 223C182 248 160 266 135 267C132 267 129 267 127 267zM50 188C37 187 26 182 16 173C8 164 3 155 1 143C0 139 0 129 1 126C4 102 22 84 44 80C47 79 50 79 56 79C64 78 64 78 66 78C72 75 77 71 78 65C78 64 78 60 79 55C79 46 80 43 82 36C88 19 104 5 122 1C126 0 136 0 141 1C164 4 184 22 188 46C188 50 188 51 188 59L188 68 178 68L168 68 168 59C168 53 168 50 167 48C164 35 155 25 142 22C137 20 130 20 125 22C116 24 108 30 104 38C100 44 99 49 99 58C99 67 98 72 95 78C90 88 81 95 70 98C67 99 66 99 59 99C54 99 50 99 49 100C35 103 25 112 22 125C20 129 20 138 22 142C25 154 33 163 45 166C50 168 50 168 94 168C139 168 136 168 142 166C154 162 164 151 167 138C168 135 168 133 168 122L168 110 178 110L188 110 188 122C188 137 188 141 185 149C179 166 164 181 146 186C138 189 140 188 94 188C71 188 52 188 50 188zM298 168C292 167 285 164 281 159C278 155 279 151 283 150C286 148 288 149 291 152C297 160 310 158 310 150C310 146 310 146 298 142C288 138 286 138 284 135C280 131 279 127 279 123C280 115 285 109 293 107C297 105 303 106 307 107C311 108 313 110 316 112C320 116 320 118 319 121C318 123 317 124 315 124C312 124 311 124 309 121C305 117 299 116 294 118C290 120 289 126 292 128C293 128 298 130 303 132C309 134 314 136 315 137C323 142 324 155 316 162C311 167 304 169 298 168zM333 168C331 168 329 166 329 164C329 163 329 153 329 141L329 120 330 118C332 114 338 109 345 107C349 105 356 105 360 107C369 109 374 116 376 125C376 128 376 163 376 164C374 169 368 169 366 165C365 164 365 163 365 144L364 124 364 123C360 116 350 115 342 121L340 122 340 143C340 161 340 164 339 165C338 167 336 169 333 168zM404 168C396 167 390 163 387 156C384 151 384 151 384 128L384 109 385 108C388 104 394 105 395 110C395 111 395 120 395 130C395 148 395 148 396 150C398 155 402 157 409 157C414 157 417 155 419 151C420 149 420 149 420 144L420 139 414 139C408 139 407 139 406 137C404 135 404 132 406 130C407 128 408 128 414 128L420 128 420 119C420 109 420 108 423 107C425 105 427 105 429 106C431 108 431 109 431 119L431 128 433 128C436 128 438 130 438 133C438 136 436 139 433 139L431 139 431 144C431 148 431 150 430 152C427 163 417 169 404 168zM458 168C443 166 435 151 441 138C444 133 449 129 456 127C461 125 470 126 475 128C478 129 478 129 478 126C477 120 474 117 467 117C461 117 456 118 452 122C449 124 446 124 444 121C442 119 442 116 443 115C445 112 451 109 456 107C461 105 468 105 474 107L476 107 479 105C481 103 482 102 484 102C487 102 489 105 489 108C489 110 489 110 487 113L485 114 487 117C489 122 489 123 489 144C489 165 489 165 487 167C485 169 481 168 479 165C478 164 478 164 478 154C478 144 478 144 476 141C474 139 470 137 464 137C455 137 450 141 450 148C451 152 452 154 456 156C458 157 459 157 463 157C468 157 468 157 469 158C473 161 472 167 467 168C466 168 462 168 458 168zM501 168C500 168 498 167 498 165C497 164 497 163 497 142L497 120 498 118C500 114 507 109 514 107C518 105 525 105 529 107C535 109 539 112 541 117C544 122 544 123 544 145C544 163 544 164 543 165C541 169 536 169 534 166C533 165 533 164 533 145C533 131 533 125 532 124C531 120 527 117 522 117C518 117 514 118 510 121L508 122 508 143C508 157 508 164 508 165C507 167 504 169 501 168zM569 168C557 167 550 158 550 147C550 135 558 127 573 126C578 126 583 127 588 129C590 129 588 123 587 121C582 115 570 116 562 122C561 123 560 123 559 123C554 124 551 118 554 114C555 112 563 108 568 107C570 106 572 106 576 106C582 106 582 106 585 107C592 109 597 114 599 122C600 124 600 125 600 143C600 156 600 163 600 164C598 169 593 170 590 166L589 165 589 155L588 144 588 143C586 139 582 138 576 137C571 137 568 138 565 139C561 142 560 147 562 152C564 155 567 157 574 157C578 157 579 157 580 158C583 160 583 165 579 167C578 168 573 169 569 168zM304 102C301 101 298 99 296 96C296 94 295 94 295 89C295 84 296 82 297 81C299 79 302 79 304 81C306 82 306 83 307 87L307 91 317 91L328 92 329 92C332 95 332 100 329 102C328 102 328 103 317 103C309 103 306 103 304 102zM412 102C411 102 409 100 408 99C408 98 408 96 408 93C408 88 408 88 409 86C410 83 413 81 415 80C417 80 418 80 428 79C440 79 441 79 442 81C445 84 445 88 441 90C440 91 439 91 430 91L419 91 419 95C419 98 419 99 418 100C417 102 414 103 412 102z"/></symbol></svg>
+<header>
+  <div class="brand"><svg class="brand-logo" role="img" aria-label="โรงพยาบาลรักษ์สกล"><use href="#logo"/></svg><div><b>หน่วยจ่ายกลาง (CSSD)</b><small>โรงพยาบาลรักษ์สกล</small></div></div>
+  <div id="today"></div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="ผังงาน">
+  <h2>ผังงาน</h2>
+  <ol>
+    <li class="z-dirty"><button data-go="return">รับคืน<small>เมนู 1</small></button></li>
+    <li class="z-dirty"><div>ล้าง ตรวจสภาพ<small>เขตปนเปื้อน</small></div></li>
+    <li class="z-clean"><button data-go="load" data-sub="open">จัดห่อ เปิดรอบ<small>เมนู 2</small></button></li>
+    <li class="z-clean"><button data-go="print">ติดสติ๊กเกอร์<small>เมนู 3</small></button></li>
+    <li class="z-clean"><div>นึ่ง / อบ<small>ทำให้ปราศจากเชื้อ</small></div></li>
+    <li class="z-ask"><button data-go="load" data-sub="result">ตรวจผลรอบนึ่ง<small>ไม่ผ่าน: กัก เรียกคืน</small></button></li>
+    <li class="z-ok"><button data-go="stock">คลังปลอดเชื้อ<small>เมนู 6</small></button></li>
+    <li class="z-ok"><button data-go="req">ใบเบิก<small>เมนู 4</small></button></li>
+    <li class="z-ok"><button data-go="issue">จ่ายห่อ<small>เมนู 5</small></button></li>
+    <li class="z-dirty"><div>หน่วยงานใช้งาน<small>ส่งกลับไปรับคืน</small></div></li>
+  </ol>
+  <p class="legend"><i class="z-dirty"></i>เขตปนเปื้อน<br><i class="z-clean"></i>เขตสะอาด<br><i class="z-ok"></i>เขตปลอดเชื้อ</p>
+  <button class="full" data-go="flow">ดูผังเต็ม / พิมพ์</button>
+</aside>
+<nav id="nav" aria-label="เมนูงาน"><h2>เมนูงาน</h2></nav>
+<main>
+  <div id="pops"><div id="msg" role="status"></div></div>
+  <div id="alert" role="alert" class=""></div>
+  <div id="loading" class="noprint" hidden></div>
+  <div class="pagehead noprint"><h1 id="pageTitle"></h1><p id="pageSub"></p></div>
+
+  <section id="home">
+    <div class="hero2">
+      <img id="heroPhoto" alt="">
+      <label class="photo-change">เปลี่ยนภาพ<input type="file" accept="image/*" class="photofile"></label>
+      <div class="in">
+        <span class="hero-eye">Infection Control • มาตรฐาน HA</span>
+        <h2>ปลอดเชื้อทุกห่อ<br>ปลอดภัยทุกหัตถการ</h2>
+        <p>หน่วยจ่ายกลาง (CSSD) จัดห่อ นึ่งฆ่าเชื้อ และจ่ายเครื่องมือ บันทึกครบ ตรวจย้อนกลับได้ถึงรอบนึ่ง</p>
+        <div class="hero-actions"><button data-go="load">เปิดรอบนึ่ง</button><button class="ghost" data-go="req">ดูใบเบิกรอจ่าย</button></div>
+        <div class="hero-tags"><span>✓ ตรวจย้อนกลับได้ทุกห่อ</span><span>✓ จ่ายห่อหมดอายุก่อน (FEFO)</span><span>✓ สติ๊กเกอร์ 8 × 5 ซม.</span></div>
+      </div>
+    </div>
+    <div class="over">
+      <div class="block"><h3><i>1</i>ภาพรวมวันนี้</h3><div class="tiles" id="homeStats"></div></div>
+      <div class="block"><h3><i>2</i>เมนูงานตามขั้นตอน</h3>
+        <div class="quick">
+          <button data-go="return">1 · รับคืน<small>รับของใช้แล้ว / รีสเตอไรล์</small></button>
+          <button data-go="load">2 · รอบนึ่ง<small>เปิดรอบ และบันทึกผล</small></button>
+          <button data-go="print">3 · สติ๊กเกอร์<small>พิมพ์ติดห่อ</small></button>
+          <button data-go="req">4 · ใบเบิก<small>หน่วยงานขอเบิก</small></button>
+          <button data-go="issue">5 · จ่ายห่อ<small>ยิงรหัส และพิมพ์ใบจ่าย</small></button>
+          <button data-go="stock">6 · สต๊อก<small>ยอดคงคลัง และ PAR</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stock">
+    <div class="subtabs" role="tablist">
+      <button role="tab" data-tab="list" class="on" aria-selected="true">สต๊อกห่อปลอดเชื้อ</button>
+      <button role="tab" data-tab="par">ยอดสำรองหน่วยงาน (PAR)</button>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="card" data-pane="list"><h2>สต๊อกห่อปลอดเชื้อ</h2><table id="tStock"></table></div>
+    <div class="card" data-pane="par" hidden><h2>ยอดสำรองประจำหน่วยงาน (PAR)</h2><table id="tPar"></table></div>
+  </section>
+
+  <section id="load">
+    <div class="subtabs" role="tablist">
+      <button role="tab" data-tab="open" class="on">เปิดรอบนึ่ง</button>
+      <button role="tab" data-tab="result">บันทึกผลตรวจรอบนึ่ง<span class="badge"></span></button>
+    </div>
+    <div class="card" data-pane="open">
+      <h2>เปิดรอบนึ่งและออกสติ๊กเกอร์</h2>
+      <label>เครื่องนึ่ง<input id="machine" value="เครื่องนึ่ง 1"></label>
+      <label>รอบที่<input id="cycle" type="number" min="1"></label>
+      <label>ผู้จัดห่อ<select id="packer"><option value="">กำลังโหลด…</option></select></label>
+      <label>ผู้ตรวจ<select id="checker"><option value="">กำลังโหลด…</option></select></label>
+      <h2>ห่อใหม่ (ใส่จำนวน)</h2><div id="tNew" class="qtygrid"></div>
+      <h2 style="margin-top:14px">ห่อรอรีสเตอไรล์</h2><table id="tRe"></table>
+      <p><button class="main" id="bLoad">บันทึกรอบและสร้างสติ๊กเกอร์</button></p>
+    </div>
+    <div class="card" data-pane="result" hidden><h2>บันทึกผลตรวจรอบนึ่ง</h2>
+      <div class="confirm" id="cancelBox" hidden><b id="cancelText"></b><br><label>เหตุผล<input id="cancelWhy" placeholder="เช่น ใส่จำนวนห่อผิด"></label> <button class="main" id="bCancelYes">ยืนยันยกเลิกรอบ</button> <button id="bCancelNo">ไม่ยกเลิก</button></div>
+      <table id="tLoads"></table></div>
+  </section>
+
+  <section id="issue">
+    <div class="subtabs" role="tablist">
+      <button role="tab" data-tab="scan" class="on" aria-selected="true">จ่ายห่อ</button>
+      <button role="tab" data-tab="slip">ใบจ่ายวันนี้</button>
+    </div>
+    <div class="card" data-pane="scan">
+      <h2>จ่ายห่อ</h2>
+      <label>หน่วยงาน<select id="iDept"></select></label>
+      <label>ยิงหรือพิมพ์รหัสห่อ แล้วกด Enter<input id="iPack" autocomplete="off"></label>
+    </div>
+    <div class="card" data-pane="slip" hidden><h2>ใบจ่ายวันนี้ของหน่วยงานที่เลือก</h2><label>หน่วยงาน<select id="sDept"></select></label><p id="issueInfo"></p><p><button class="main" id="bIssueRcpt" hidden>พิมพ์ใบจ่ายแนวตั้ง (XP-80T / G80)</button> <button id="bIssueSlip" hidden>พิมพ์สติ๊กเกอร์ 8 × 5 ซม.</button></p><table id="tIssued"></table></div>
+    <div class="card" data-pane="scan"><h2>ห่อพร้อมจ่าย (หมดอายุก่อนอยู่บนสุด)</h2><table id="tReady"></table></div>
+  </section>
+
+  <section id="return">
+    <div class="card">
+      <h2>รับคืน / รับรีสเตอไรล์</h2>
+      <label>ประเภท<select id="rMode"><option value="re">ส่งรีสเตอไรล์</option><option value="used">ใช้แล้ว</option></select></label>
+      <label>เหตุผล<select id="rReason"><option value="">เลือกเหตุผล</option><option>หมดอายุ</option><option>ห่อขาด</option><option>เปียก</option><option>ตกพื้น</option><option>ไม่ได้ใช้</option></select></label>
+      <label>ยิงหรือพิมพ์รหัสห่อ แล้วกด Enter<input id="rPack" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <section id="req">
+    <div class="subtabs" role="tablist">
+      <button role="tab" data-tab="wait" class="on" aria-selected="true">ใบเบิกรอจ่าย<span class="badge"></span></button>
+      <button role="tab" data-tab="key">คีย์ใบเบิก</button>
+    </div>
+    <div class="card" data-pane="key" hidden>
+      <h2>ใบเบิก</h2>
+      <label>หน่วยงาน<select id="qDept"></select></label>
+      <label>รายการ<select id="qItem"></select></label>
+      <label>จำนวน<input id="qQty" type="number" min="1" value="1"></label>
+      <label>ผู้เบิก<input id="qBy"></label>
+      <button class="main" id="bReq">ส่งใบเบิก</button>
+    </div>
+    <div class="card" data-pane="wait"><h2>ใบเบิกรอจ่าย</h2><p><button class="main" id="bRcpts" hidden>พิมพ์ใบเบิกแนวตั้งทุกใบ (XP-80T / G80)</button> <button id="bSlips" hidden>สติ๊กเกอร์ 8 × 5 ทุกใบ</button></p><table id="tReq"></table></div>
+  </section>
+
+  <section id="master">
+    <div class="subtabs" role="tablist">
+      <button role="tab" data-tab="form" class="on" aria-selected="true">เพิ่มรายการห่อ</button>
+      <button role="tab" data-tab="items">รายการห่อทั้งหมด</button>
+      <button role="tab" data-tab="dept">เพิ่มหน่วยงาน</button>
+    </div>
+    <div class="card" data-pane="form">
+      <h2 id="mTitle">เพิ่มรายการห่อ</h2>
+      <label>รหัส (เช่น S03)<input id="mId" maxlength="12" autocomplete="off"></label>
+      <label>ชื่อรายการ<input id="mName"></label>
+      <label>ประเภท<select id="mCat"><option>เครื่องมือ</option><option>ผ้า</option><option>อื่นๆ</option></select></label>
+      <label>วัสดุห่อ<select id="mWrap"><option>ผ้า 2 ชั้น</option><option>ซองซีล</option><option>กระดาษห่อ</option><option>กล่องเครื่องมือ</option></select></label>
+      <label>อายุปลอดเชื้อ (วัน)<input id="mDays" type="number" min="1" max="730"></label>
+      <label>ของในห่อ<input id="mContents" style="min-width:280px"></label>
+      <label><input id="mActive" type="checkbox" checked> ใช้งาน</label>
+      <p><button class="main" id="bItem">บันทึกรายการ</button> <button id="bClear">ล้างฟอร์ม</button></p>
+    </div>
+    <div class="card" data-pane="items" hidden><h2>รายการห่อทั้งหมด</h2><table id="tItems"></table></div>
+    <div class="card" data-pane="dept" hidden>
+      <h2>เพิ่มหน่วยงาน</h2>
+      <label>รหัส (เช่น W2)<input id="dId" maxlength="12" autocomplete="off"></label>
+      <label>ชื่อหน่วยงาน<input id="dName"></label>
+      <label>ผู้ติดต่อ<input id="dContact"></label>
+      <button class="main" id="bDept">บันทึกหน่วยงาน</button>
+    </div>
+  </section>
+
+  <section id="help">
+    <div class="subtabs" role="tablist">
+      <button role="tab" data-tab="start" class="on" aria-selected="true">ก่อนเริ่มใช้งาน</button>
+      <button role="tab" data-tab="daily">ขั้นตอนประจำวัน</button>
+      <button role="tab" data-tab="code">ความหมายของรหัส</button>
+      <button role="tab" data-tab="trouble">เมื่อมีปัญหา</button>
+    </div>
+    <div class="card" data-pane="start">
+      <h2>ก่อนเริ่มใช้งาน (หัวหน้างาน)</h2>
+      <p>เมนู <b>เพิ่มรายการ</b>: บันทึกรายการห่อ อายุปลอดเชื้อตามที่ทีมควบคุมการติดเชื้อกำหนด และหน่วยงานที่เบิก</p>
+      <p>พิมพ์ใบเบิก / ใบจ่าย: กดปุ่ม <b>ใบเบิกแนวตั้ง / ใบจ่ายแนวตั้ง</b> แล้วเลือกเครื่องใบเสร็จ 80 มม. (XP-80T หรือ Vozy G80) หรือกดปุ่ม <b>สติ๊กเกอร์</b> แล้วเลือกเครื่องสติ๊กเกอร์ XP-365B</p>
+      <p>ภาพหน้าแรก: เมนู <b>หน้าแรก</b> กด "เปลี่ยนภาพ" แล้วเลือกไฟล์</p>
+      <p>รายชื่อผู้จัดห่อ / ผู้ตรวจ: เพิ่มหรือแก้ที่แท็บ <b>เจ้าหน้าที่</b> ใน Google Sheet</p>
+    </div>
+    <div class="card" data-pane="daily" hidden>
+      <h2>ขั้นตอนประจำวัน</h2>
+      <p><b>1. รับคืน</b><br>เลือกประเภท ถ้าส่งรีสเตอไรล์ให้เลือกเหตุผล แล้วยิงรหัสห่อ ถ้าใช้แล้วให้เลือก "ใช้แล้ว"</p>
+      <p><b>2. รอบนึ่ง</b><br>ใส่เครื่อง รอบ เลือกผู้จัดห่อ ผู้ตรวจ ใส่จำนวนห่อใหม่ และเลือกห่อรอรีสเตอไรล์ แล้วกดบันทึกรอบ</p>
+      <p><b>3. สติ๊กเกอร์</b><br>เลือกรอบนึ่ง กดพิมพ์ แล้วกด "ออกครบแล้ว" รอบนั้นจะหายจากรายการ ติดสติ๊กเกอร์ให้ตรงห่อ แล้วนำเข้าเครื่องนึ่ง (กระปุกพิมพ์ 2 ดวงต่อแผ่น ตัดตามเส้นประ)</p>
+      <p><b>หลังนึ่งเสร็จ</b><br>กลับไปเมนูรอบนึ่ง แท็บ "บันทึกผลตรวจรอบนึ่ง" บันทึกผลเชิงกล Bowie-Dick (รอบทดสอบประจำวัน) เคมี (CI) และชีวภาพ (BI) ห่อจะเข้าคลังเมื่อผลผ่านเท่านั้น</p>
+      <p><b>4. ใบเบิก</b><br>บันทึกหน่วยงาน รายการ จำนวน และผู้เบิก</p>
+      <p><b>5. จ่ายห่อ</b><br>เลือกหน่วยงาน ยิงรหัสทีละห่อ จ่ายห่อที่หมดอายุก่อน เมื่อครบแล้วกลับไปเมนูใบเบิก กด "จ่ายครบ"</p>
+      <p><b>6. สต๊อก</b><br>ตรวจห่อใกล้หมดอายุ หมดอายุค้างคลัง และยอดที่ต้องเติมตาม PAR</p>
+    </div>
+    <div class="card" data-pane="code" hidden>
+      <h2>ความหมายของรหัส</h2>
+      <p>รหัสห่อ เช่น S01-261230-001: S01 = ชนิดรายการ, 261230 = ปี เดือน วัน (ค.ศ.), 001 = ลำดับห่อของรายการนั้นในวันนั้น</p>
+      <p>รหัสรอบนึ่ง เช่น 261231-01 = ปี เดือน วัน และลำดับรอบของวันนั้น (รอบเก่าที่ขึ้นต้นด้วย LD ยังใช้ได้) ห่อที่รีสเตอไรล์จะได้รหัสใหม่ ต้องลอกหรือปิดทับสติ๊กเกอร์เดิม</p>
+    </div>
+    <div class="card" data-pane="trouble" hidden>
+      <h2>เมื่อมีปัญหา</h2>
+      <p><b>รอบนึ่งไม่ผ่าน</b>: ห่อในคลังถูกกันไว้รอรีสเตอไรล์ ให้เรียกคืนห่อตามรายชื่อที่ระบบแสดง และแจ้งทีมควบคุมการติดเชื้อ</p>
+      <p><b>สติ๊กเกอร์เสียหรือหลุด</b>: เมนูสติ๊กเกอร์ ติ๊ก "แสดงรอบที่พิมพ์แล้ว" หรือใส่รหัส เลือกเหตุผล แล้วพิมพ์ซ้ำ</p>
+      <p><b>เปิดรอบผิด</b>: เมนูรอบนึ่ง แท็บบันทึกผลตรวจ กด "ยกเลิกรอบ" (ได้เฉพาะรอบที่ยังไม่บันทึกผล) และทิ้งสติ๊กเกอร์ของรอบนั้น</p>
+      <p><b>ยิงแล้วระบบไม่รับ</b>: อ่านข้อความสีแดง เช่น ห่อหมดอายุ หรือรอบนึ่งยังไม่ผ่าน ห้ามจ่ายห่อนั้น</p>
+    </div>
+  </section>
+
+  <section id="flow">
+    <div class="card"><div class="flow">
+      <h2>วงจรงานหน่วยจ่ายกลาง</h2>
+      <div class="step dirty"><b>1. รับคืน</b> จากหน่วยงาน (เมนู 1)</div><div class="arrow">↓</div>
+      <div class="step dirty">ล้าง ทำความสะอาด ตรวจสภาพ</div><div class="arrow">↓</div>
+      <div class="step clean"><b>2. จัดห่อ เปิดรอบนึ่ง</b> (เมนู 2)</div><div class="arrow">↓</div>
+      <div class="step clean"><b>3. พิมพ์สติ๊กเกอร์</b> ติดห่อ (เมนู 3)</div><div class="arrow">↓</div>
+      <div class="step clean">นึ่ง / อบ ทำให้ปราศจากเชื้อ</div><div class="arrow">↓</div>
+      <div class="ask">ผลเชิงกล เคมี ชีวภาพ ผ่านหรือไม่? (บันทึกในเมนู 2)<br><b>ไม่ผ่าน:</b> กักห่อ เรียกคืน แจ้งทีม IC แล้วนำกลับไปทำใหม่</div><div class="arrow">↓ ผ่าน</div>
+      <div class="step sterile">เข้าคลังปลอดเชื้อ ตรวจวันหมดอายุ (เมนู 6)<br>หมดอายุ ห่อขาด เปียก ตกพื้น: กลับไปขั้นที่ 1</div><div class="arrow">↓</div>
+      <div class="step sterile"><b>4. ใบเบิก</b> จากหน่วยงาน (เมนู 4)</div><div class="arrow">↓</div>
+      <div class="step sterile"><b>5. จ่ายห่อ</b> หมดอายุก่อนจ่ายก่อน (เมนู 5)</div><div class="arrow">↓</div>
+      <div class="step dirty">หน่วยงานใช้งาน แล้วส่งกลับ</div><div class="arrow">↺ กลับไปขั้นที่ 1</div>
+      <p><small>สีแดง = เขตปนเปื้อน, สีฟ้า = เขตสะอาด, สีเขียว = เขตปลอดเชื้อ</small></p><button class="noprint" data-print="1">พิมพ์ผังงาน</button>
+    </div></div>
+  </section>
+
+  <section id="report">
+    <div class="card noprint">
+      <h2>รายงานสถิติ (IC / HA)</h2>
+      <label>ตั้งแต่วันที่<input id="from" type="date"></label>
+      <label>ถึงวันที่<input id="to" type="date"></label>
+      <button class="main" id="bReport">แสดงรายงาน</button> <button data-print="1">พิมพ์รายงาน</button>
+      <label style="display:block">การวิเคราะห์และแนวทางแก้ไข (พิมพ์ลงในรายงาน)<textarea id="note"></textarea></label>
+    </div>
+    <div class="card report" id="rOut"></div>
+  </section>
+
+  <section id="print">
+    <div class="card noprint">
+      <h2>พิมพ์สติ๊กเกอร์ (80 × 50 มม.)</h2>
+      <label>รหัสรอบนึ่ง (จากเมนู 2)<select id="pLoad"></select></label>
+      <label>รหัสห่อ<select id="pPack"></select></label><br>
+      <label>หรือยิง QR / พิมพ์รหัสเอง<input id="code" autocomplete="off"></label>
+      <button id="bFind">ค้นหา</button><br>
+      <label><input id="showDone" type="checkbox"> แสดงรอบที่พิมพ์แล้ว (พิมพ์ซ้ำ)</label>
+      <p id="printInfo"></p>
+      <label id="whyBox" hidden>เหตุผลที่พิมพ์ซ้ำ<select id="why"><option value="">เลือกเหตุผล</option><option>สติ๊กเกอร์ชำรุดหรือหลุด</option><option>พิมพ์ไม่ชัดหรือตกขอบ</option><option>กระดาษติดหรือหมด</option><option>อื่นๆ</option></select></label>
+      <button class="main" id="bPrint">พิมพ์</button>
+      <div class="confirm" id="askPrinted" hidden><b id="askText"></b><br><button class="main" id="bDone">ออกครบแล้ว</button> <button id="bNotDone">ยังไม่ครบ</button></div>
+    </div>
+    <div id="labels"></div>
+  </section>
+</main>
+</div>
+
+<div id="slips"></div>
+<style>
+  #staffGate { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; background: linear-gradient(135deg, #24356c, #0b2a4a); }
+  #staffGate[hidden] { display: none; }
+  #staffGate form { width: 100%; max-width: 380px; margin: auto; padding: 28px; border-radius: 24px; background: #fff; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+  #staffGate .brand-logo { width: 140px; height: 62px; }
+  #staffGate h2 { margin: 10px 0 4px; font-size: 20px; color: #0b2a4a; }
+  #staffGate p { margin: 0 0 16px; color: #64748b; font-size: 14px; }
+  #staffGate input, #staffGate select { width: 100%; max-width: none; margin: 0 0 12px; min-height: 48px; padding: 0 14px; border: 1px solid #e2e8f0; border-radius: 14px; font: inherit; font-size: 16px; background: #fff; }
+  #staffGate button { width: 100%; min-height: 48px; border: 0; border-radius: 14px; background: #2a3c76; color: #fff; font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; }
+  #staffGate button:disabled { opacity: .6; cursor: progress; }
+  #staffGate .err { margin: 0 0 12px; color: #b4232f; min-height: 1em; }
+  #staffGate a { display: inline-block; margin-top: 14px; color: #2a3c76; font-size: 14px; }
+  #staffChip { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; color: #1e2b3a; }
+  #staffChip[hidden] { display: none; }
+  #staffChip button { min-height: 34px; min-width: 0; margin: 0; padding: 0 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+  @media (max-width: 600px) {
+    #staffChip { flex: none; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 11px; }
+    #staffChip button { min-height: 30px; font-size: 12px; }
+  }
+  @media print { #staffGate, #staffChip { display: none !important; } }
+</style>
+<div id="staffGate" hidden>
+  <form id="staffForm" autocomplete="on">
+    <svg class="brand-logo" role="img" aria-label="โรงพยาบาลรักษ์สกล"><use href="#logo"/></svg>
+    <h2>ระบบหน่วยจ่ายกลาง</h2>
+    <p id="staffHint">สำหรับเจ้าหน้าที่จ่ายกลาง</p>
+    <input id="staffPass" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน">
+    <select id="staffName" aria-label="ชื่อผู้ปฏิบัติงาน" hidden></select>
+    <div class="err" id="staffErr" role="alert"></div>
+    <button id="staffGo">เข้าสู่ระบบ</button>
+    <a href="../">กลับ</a> · <a href="https://script.google.com/macros/s/AKfycbyBKx_-UIIIpwu7lkdLk2BXgpctL6QqZjuYzqE_V5OkCSUN3X1XJSq8GRCUo0fZfbBW/exec">เข้าแบบเดิมด้วยบัญชี Google</a>
+  </form>
+</div>
+<script>
+// รันบน GitHub Pages: เรียกระบบใน Apps Script ผ่าน fetch แทน google.script.run ทุกคำสั่งต้องมีตั๋วจากรหัสเจ้าหน้าที่
+(function () {
+  const API = 'https://script.google.com/macros/s/AKfycbzgnFXsl-_Er-xhWcv7JD4MVrp_NDzcOzsuboOv-ttq4lBQM7_Kkg_jGd7EJwL7U_wYGw/exec';
+  const el = id => document.getElementById(id);
+  const save = v => { try { v ? sessionStorage.setItem('cssdStaff', JSON.stringify(v)) : sessionStorage.removeItem('cssdStaff'); } catch (e) {} };
+  let auth = null, waiting = null, resolveLogin = null, pending = null;
+  try { auth = JSON.parse(sessionStorage.getItem('cssdStaff') || 'null'); } catch (e) {}
+
+  function post(body) {
+    if (!API) return Promise.reject(new Error('ระบบยังไม่เปิดใช้งาน กรุณาแจ้งผู้ดูแลระบบ'));
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(r => r.json())
+      .catch(() => { throw new Error('เชื่อมต่อระบบไม่ได้ ให้ตรวจสอบรายการล่าสุดก่อนทำซ้ำ'); });
+  }
+  function chip() {
+    el('staffChip').hidden = !auth;
+    el('staffWho').textContent = auth ? auth.who : '';
+  }
+  function needLogin() {
+    if (!waiting) {
+      waiting = new Promise(done => { resolveLogin = done; });
+      pending = null;
+      el('staffPass').value = ''; el('staffPass').hidden = false; el('staffName').hidden = true;
+      el('staffHint').textContent = 'สำหรับเจ้าหน้าที่จ่ายกลาง'; el('staffGo').textContent = 'เข้าสู่ระบบ'; el('staffErr').textContent = '';
+      el('staffGate').hidden = false; chip();
+      el('staffPass').focus();
+    }
+    return waiting;
+  }
+  async function send(fn, args) {
+    for (;;) {
+      if (!auth) await needLogin();
+      const used = auth;
+      const r = await post({ fn: fn, args: args, token: used.token, who: used.who });
+      if (r.ok) return r.data;
+      // ตั๋วหมดอายุ: คำสั่งยังไม่ถูกทำ เข้าสู่ระบบใหม่แล้วส่งซ้ำให้
+      if (/เข้าสู่ระบบใหม่/.test(r.message)) { if (auth === used) { auth = null; save(null); } continue; }
+      throw new Error(r.message);
+    }
+  }
+  function runner() {
+    let ok = () => {}, fail = () => {};
+    const p = new Proxy({}, { get: (_, n) => n === 'withSuccessHandler' ? f => (ok = f, p)
+      : n === 'withFailureHandler' ? f => (fail = f, p)
+      : (...a) => { send(n, a).then(v => ok(v), e => fail(e)); } });
+    return p;
+  }
+  window.google = { script: { get run() { return runner(); } } };
+
+  function enter() {
+    el('staffGate').hidden = true; chip();
+    const done = resolveLogin; waiting = resolveLogin = null;
+    if (done) done();
+  }
+  el('staffForm').onsubmit = async e => {
+    e.preventDefault();
+    el('staffErr').textContent = '';
+    if (pending) {   // ขั้นที่ 2: เลือกชื่อผู้ปฏิบัติงาน
+      const who = el('staffName').value;
+      if (!who) { el('staffErr').textContent = 'เลือกชื่อผู้ปฏิบัติงาน'; return; }
+      auth = { token: pending, who: who }; pending = null; save(auth);
+      try { localStorage.setItem('cssdLastStaff', who); } catch (err) {}
+      enter(); return;
+    }
+    const pass = el('staffPass').value;
+    if (!pass) { el('staffErr').textContent = 'ใส่รหัสผ่าน'; return; }
+    el('staffGo').disabled = true; el('staffGo').textContent = 'กำลังตรวจรหัส…';
+    try {
+      const r = await post({ fn: 'login', args: [pass] });
+      if (!r.ok) throw new Error(r.message);
+      pending = r.data.token;
+      const sel = el('staffName');
+      sel.replaceChildren(new Option('— เลือกชื่อของคุณ —', ''), ...r.data.staff.map(n => new Option(n, n)));
+      let last = ''; try { last = localStorage.getItem('cssdLastStaff') || ''; } catch (err) {}
+      if (r.data.staff.includes(last)) sel.value = last;
+      el('staffPass').value = ''; el('staffPass').hidden = true; sel.hidden = false;
+      el('staffHint').textContent = 'ใครเป็นผู้ปฏิบัติงานครั้งนี้'; el('staffGo').textContent = 'เข้าใช้งาน';
+      sel.focus();
+    } catch (err) {
+      el('staffErr').textContent = err.message; el('staffGo').textContent = 'เข้าสู่ระบบ';
+    } finally { el('staffGo').disabled = false; }
+  };
+  const box = document.createElement('div');
+  box.id = 'staffChip'; box.className = 'noprint'; box.hidden = true;
+  box.innerHTML = '<b id="staffWho"></b><button type="button" id="staffOut">ออกจากระบบ</button>';
+  document.querySelector('header').insertBefore(box, el('today'));
+  el('staffOut').onclick = () => {
+    const token = auth && auth.token;
+    auth = null; save(null);
+    (token ? post({ fn: 'logout', token: token }) : Promise.resolve()).catch(() => {}).then(() => location.reload());
+  };
+  chip();
+  if (!auth) needLogin();
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// [เลขเมนู, ชื่อ, คำอธิบาย]
+const TABS = {home:['⌂','หน้าแรก','ภาพรวมวันนี้'], return:['1','รับคืน','รับของใช้แล้ว / รีสเตอไรล์'], load:['2','รอบนึ่ง','เปิดรอบ และบันทึกผล'], print:['3','สติ๊กเกอร์','พิมพ์ติดห่อ'],
+  req:['4','ใบเบิก','หน่วยงานขอเบิก'], issue:['5','จ่ายห่อ','ยิงรหัสจ่ายออก'], stock:['6','สต๊อก','ยอดคงคลัง และ PAR'],
+  report:['R','รายงาน','สถิติ IC / HA'], master:['+','เพิ่มรายการ','รายการห่อ และหน่วยงาน'], help:['?','คู่มือ','วิธีใช้งาน']};
+
+function show(id) {
+  $('pageSize').textContent = id === 'print' ? '@page { size: 80mm 50mm; margin: 0; }' : '@page { size: A4; margin: 12mm; }';
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+  const t = TABS[id] || ['', 'ผังงาน', 'วงจรงานหน่วยจ่ายกลาง'];
+  $('pageTitle').textContent = t[1]; $('pageSub').textContent = t[2];
+  document.querySelector('.pagehead').hidden = id === 'home';
+  document.querySelector('main').scrollTop = 0;
+  if (id === 'print') fitLabels();
+}
+function summary(d) {
+  const sum = k => d.stock.reduce((n, s) => n + Number(s[k] || 0), 0);
+  const waiting = d.loads.filter(l => l.result !== 'ผ่าน' && l.result !== 'ไม่ผ่าน').length;
+  const set = (id, n) => { const b = document.querySelector('nav button[data-t="' + id + '"] .badge'); b.textContent = n || ''; };
+  document.querySelector('#load .subtabs .badge').textContent = waiting || '';
+  document.querySelector('#req .subtabs .badge').textContent = d.requests.length || '';
+  $('homeStats').innerHTML = [['ห่อพร้อมจ่าย', sum('ready'), '', 'issue'], ['รอบรอผลตรวจ', waiting, 'warn', 'load', 'result'], ['ใบเบิกรอจ่าย', d.requests.length, 'warn', 'req'], ['หมดอายุค้างคลัง', sum('expired'), 'bad', 'stock']]
+    .map(([name, n, cls, to, sub]) => `<button class="tile" data-go="${to}" data-sub="${sub || ''}">${name}<b class="${n ? cls : ''}">${n}</b></button>`).join('');
+  set('load', waiting); set('req', d.requests.length); set('stock', sum('expired'));
+  $('tiles').innerHTML = [['ห่อพร้อมจ่าย', sum('ready'), ''], ['ใกล้หมดอายุ', sum('near'), 'warn'], ['หมดอายุค้างคลัง', sum('expired'), 'bad'], ['อยู่ที่หน่วยงาน', sum('out'), ''], ['รอผลนึ่ง', sum('wait'), '']]
+    .map(([name, n, cls]) => `<div class="tile">${name}<b class="${n ? cls : ''}">${n}</b></div>`).join('');
+}
+let msgTimer;
+// สถานะกำลังทำ/สำเร็จ เป็นป๊อปอัพที่ไม่บังการกด ส่วนข้อผิดพลาดค้างไว้จนกดปิด
+function msg(text, ok, title) {
+  clearTimeout(msgTimer);
+  if (ok) {
+    pop('msg', title || 'บันทึกแล้ว', text); $('msg').className = 'ok';
+    msgTimer = setTimeout(hideMsg, 2500);
+    return;
+  }
+  hideMsg();
+  const a = $('alert'), old = a.classList.contains('on') ? a.querySelector('p').textContent + '\n' : '';
+  pop('alert', title || 'แจ้งเตือน', old.includes(text + '\n') ? old.trim() : old + text);
+  const x = document.createElement('button'); x.textContent = 'ปิด'; x.onclick = () => a.className = ''; a.appendChild(x);
+  a.className = 'on';
+}
+function pop(id, title, text) {
+  const b = document.createElement('b'), p = document.createElement('p');
+  b.textContent = title; p.textContent = text; p.style.margin = '4px 0 ' + (id === 'alert' ? '12px' : '0');
+  $(id).replaceChildren(b, p);
+}
+function hideMsg() { $('msg').className = ''; }
+function working(title) { clearTimeout(msgTimer); pop('msg', title, 'รอสักครู่'); $('msg').className = 'busy'; }
+
+let busy = false, running = '', loaded = false, latest = 0, loading = 0;
+const queue = [];
+function spin(n) { loading += n; $('loading').hidden = !loading; }
+function lock(on) { busy = on; document.querySelectorAll('section button:not([data-tab]):not([data-go]), #pLoad, #pPack').forEach(b => b.disabled = on); }
+// งานบันทึกเข้าคิวทีละรายการ ยิงรหัสต่อกันได้โดยไม่ต้องรอ
+function call(fn, args, done) {
+  const key = fn + JSON.stringify(args);
+  if (key === running || queue.some(j => j.key === key)) return;
+  queue.push({key, fn, args, done});
+  if (!busy) next();
+}
+function next() {
+  const job = queue.shift();
+  if (!job) return;
+  running = job.key; lock(true); spin(1);
+  const reading = job.fn === 'apiLabels' || job.fn === 'apiReport';
+  working(reading ? 'กำลังโหลด…' : 'กำลังบันทึก…');
+  const end = () => { running = ''; lock(false); spin(-1); hideMsg(); };
+  google.script.run
+    .withSuccessHandler(r => { end(); job.done(r); next(); })
+    .withFailureHandler(e => {
+      end();
+      const skipped = queue.splice(0).length;
+      msg((e.message || String(e)) + (skipped ? `\nอีก ${skipped} รายการที่ยิงต่อยังไม่ได้บันทึก ให้ยิงใหม่` : ''), false, reading ? 'โหลดไม่สำเร็จ' : 'บันทึกไม่สำเร็จ');
+    })
+    [job.fn](...job.args);
+}
+
+// วาดใหม่เฉพาะเมื่อข้อมูลเปลี่ยน หน้าจอจะไม่กระพริบและค่าที่กำลังพิมพ์ไม่หาย
+const shown = {};
+function setHTML(id, html) { if (shown[id] !== html) $(id).innerHTML = shown[id] = html; }
+function table(id, head, rows) {
+  setHTML(id, '<tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr>' +
+    (rows.length ? rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('')
+                 : `<tr><td colspan="${head.length}">ไม่มีรายการ</td></tr>`));
+}
+const options = list => list.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+const select = (cls, id, values, cur) => `<select class="${cls}" data-id="${esc(id)}" aria-label="${cls}">` +
+  values.map(v => `<option${v === cur ? ' selected' : ''}>${v}</option>`).join('') + '</select>';
+
+// โหลดข้อมูลเบื้องหลัง ไม่ล็อกหน้าจอ ใช้เฉพาะคำตอบล่าสุด
+function refresh() {
+  const mine = ++latest;
+  spin(1);
+  google.script.run
+    .withSuccessHandler(d => { spin(-1); if (mine !== latest) return; loaded = true; render(d); summary(d); })
+    .withFailureHandler(e => { spin(-1); msg('โหลดข้อมูลไม่สำเร็จ: ' + (e.message || e), false); })
+    .apiInit();
+}
+
+let allItems = [], editing = false, loadList = [], newLoad = '', current = [], cancelId = '';
+
+// ดรอปดาวน์รหัสในเมนูสติ๊กเกอร์ (ข้อมูลจากรอบนึ่งที่เปิดในเมนู 2)
+function fillPick() {
+  const load = newLoad || $('pLoad').value, pack = newLoad ? '' : $('pPack').value;
+  newLoad = '';
+  const all = $('showDone').checked;
+  const list = loadList.filter(l => l.packs.length && (all || l.id === load || l.packs.some(p => !p.printed)));
+  const opt = (value, text) => `<option value="${esc(value)}">${esc(text)}</option>`;
+  setHTML('pLoad', opt('', list.length ? '— เลือกรหัสรอบนึ่ง —' : loaded ? 'ไม่มีรอบที่รอพิมพ์' : 'กำลังโหลด…') +
+    list.map(l => opt(l.id, `${l.id} · ${l.machine} รอบ ${l.cycle} · ${l.date} (${l.packs.length} ห่อ)${l.packs.every(p => p.printed) ? ' ✓ พิมพ์แล้ว' : ''}`)).join(''));
+  $('pLoad').value = list.some(l => l.id === load) ? load : '';
+  const packs = list.filter(l => !$('pLoad').value || l.id === $('pLoad').value).flatMap(l => l.packs);
+  setHTML('pPack', opt('', $('pLoad').value ? `ทุกห่อในรอบนี้ (${packs.length} ห่อ)` : '— เลือกรหัสห่อ —') +
+    packs.map(p => opt(p.id, `${p.id} · ${p.name}${p.printed ? ' ✓' : ''}`)).join(''));
+  $('pPack').value = packs.some(p => p.id === pack) ? pack : '';
+}
+function pickLabels() {
+  const key = $('pPack').value || $('pLoad').value;
+  $('code').value = '';
+  drawLabels([]);
+  if (!key) return;
+  call('apiLabels', [key], l => { drawLabels(l); msg(`พบ ${l.length} ดวง`, true, 'โหลดแล้ว'); });
+}
+function printInfo() {
+  const n = current.length, old = current.filter(l => l.printed).length;
+  const sheets = n - Math.floor(current.filter(isHalf).length / 2);
+  const rounds = [...new Set(current.map(l => `${l.loadId} (${l.machine} รอบ ${l.cycle})`))];
+  $('printInfo').textContent = n ? `กำลังจะพิมพ์ ${n} ดวง (${sheets} แผ่น) · รอบ ${rounds.join(', ')}${old ? ` · เคยพิมพ์แล้ว ${old} ดวง` : ''}` : '';
+  $('bPrint').textContent = n ? `พิมพ์ ${n} ดวง` : 'พิมพ์';
+  $('whyBox').hidden = !old;
+  $('why').value = '';
+  $('askPrinted').hidden = true;
+}
+function resetPrint() {
+  $('pLoad').value = ''; $('pPack').value = ''; $('code').value = ''; $('showDone').checked = false;
+  drawLabels([]);
+  fillPick();
+}
+function itemForm(i) {
+  editing = !!i;
+  $('mTitle').textContent = i ? 'แก้ไขรายการ ' + i.id : 'เพิ่มรายการห่อ';
+  $('mId').value = i ? i.id : ''; $('mId').readOnly = editing;
+  $('mName').value = i ? i.name : ''; $('mDays').value = i ? i.days : ''; $('mContents').value = i ? i.contents : '';
+  $('mCat').selectedIndex = 0; $('mWrap').selectedIndex = 0;
+  [['mCat', i && i.category], ['mWrap', i && i.wrap]].forEach(([id, v]) => {
+    if (!v) return;
+    if (![...$(id).options].some(o => o.value === v)) $(id).add(new Option(v, v));
+    $(id).value = v;
+  });
+  $('mActive').checked = i ? i.active : true;
+}
+
+function render(d) {
+  allItems = d.allItems;
+  table('tItems', ['รหัส','ชื่อรายการ','ประเภท','อายุ (วัน)','สถานะ',''], d.allItems.map(i => [esc(i.id), esc(i.name), esc(i.category), esc(i.days),
+    i.active ? 'ใช้งาน' : 'ปิด', `<button data-edit="${esc(i.id)}">แก้ไข</button>`]));
+  table('tStock', ['รายการ','พร้อมจ่าย','ใกล้หมดอายุ','หมดอายุค้างคลัง','อยู่ที่หน่วยงาน','รอผลนึ่ง'],
+    d.stock.map(s => [esc(s.name), s.ready, `<span class="${s.near ? 'warn' : ''}">${s.near}</span>`,
+      `<span class="${s.expired ? 'bad' : ''}">${s.expired}</span>`, s.out, s.wait]));
+  table('tPar', ['หน่วยงาน','รายการ','PAR','มีอยู่','ต้องเติม'], d.par.map(p => [esc(p.dept), esc(p.name), esc(p.par), p.have, p.need]));
+  setHTML('tNew', d.items.map(i => `<label><span>${esc(i.name)}</span><input type="number" inputmode="numeric" min="0" max="100" class="qty" data-id="${esc(i.id)}" aria-label="จำนวน ${esc(i.name)}"></label>`).join(''));
+  ['packer','checker'].forEach(id => { const v = $(id).value; setHTML(id, '<option value="">— เลือกชื่อ —</option>' + d.staff.map(n => `<option>${esc(n)}</option>`).join('')); $(id).value = d.staff.includes(v) ? v : ''; });
+  table('tRe', ['เลือก','รหัส','รายการ'], d.reprocess.map(p => [`<input type="checkbox" class="re" value="${esc(p.id)}" aria-label="เลือก ${esc(p.id)}">`, esc(p.id), esc(p.name)]));
+  const pick = (cls, l, values, cur, name) => '<small>' + name + '</small>' + select(cls, l.id, values, cur || values[0]);
+  table('tLoads', ['รอบ','ผลตรวจ','','','','ผล',''], d.loads.map(l => [
+    esc(l.machine) + ' / ' + esc(l.cycle) + '<br><small>' + esc(l.id) + '<br>' + esc(l.date) + '</small>',
+    pick('mech', l, ['รอผล','ผ่าน','ไม่ผ่าน'], l.mech, 'เชิงกล'), pick('bd', l, ['ไม่ได้ทดสอบ','ผ่าน','ไม่ผ่าน'], l.bd, 'Bowie-Dick'),
+    pick('ci', l, ['รอผล','ผ่าน','ไม่ผ่าน'], l.ci, 'เคมี (CI)'), pick('bi', l, ['รอผล','ผ่าน','ไม่ผ่าน','ไม่ได้ทดสอบ'], l.bi, 'ชีวภาพ (BI)'),
+    '<span class="' + (l.result === 'ไม่ผ่าน' ? 'bad' : '') + '">' + esc(l.result) + '</span>',
+    '<button data-save="' + esc(l.id) + '">บันทึกผล</button>' +
+    (l.result === 'รอผล' && l.ci === 'รอผล' && l.bi === 'รอผล' && (l.mech || 'รอผล') === 'รอผล' && (l.bd || 'ไม่ได้ทดสอบ') === 'ไม่ได้ทดสอบ'
+      ? ' <button data-cancel="' + esc(l.id) + '">ยกเลิกรอบ</button>' : '')]));
+  loadList = d.loads; fillPick();
+  table('tReady', ['รหัส','รายการ','หมดอายุ'], d.ready.map(p => [esc(p.id), esc(p.name), `<span class="${p.expired ? 'bad' : ''}">${esc(p.expiry)}${p.expired ? ' (หมดอายุ)' : ''}</span>`]));
+  // รวมรายการของใบเบิกเดียวกันเป็นหนึ่งใบ เพื่อพิมพ์สติ๊กเกอร์
+  const byKey = {};
+  slips = [];
+  d.requests.forEach(r => {
+    const no = String(r.id).indexOf('CS') === 0 ? String(r.id).split('/')[0] : '';
+    const key = no || [r.date, r.dept, r.by].join('|');
+    if (!byKey[key]) slips.push(byKey[key] = {no: no, dept: (d.depts.find(x => x.id === r.dept) || {name: r.dept}).name, by: r.by, date: r.date, need: r.need, urgent: r.urgent, note: r.note, lines: []});
+    byKey[key].lines.push(r);
+  });
+  $('bSlips').hidden = $('bRcpts').hidden = !slips.length;
+  // จัดกลุ่มตามแผนก ปุ่มที่หัวกลุ่มพิมพ์ทุกใบเบิกของแผนกนั้น
+  deptSlips = [...new Set(slips.map(g => g.dept))].map(dept => slips.filter(g => g.dept === dept));
+  slips = deptSlips.flat();
+  setHTML('tReq', '<tr>' + ['วันที่','รายการ','จำนวน','ผู้เบิก','ต้องการใช้',''].map(h => `<th>${h}</th>`).join('') + '</tr>' + (deptSlips.map((list, n) => {
+    const lines = list.flatMap(g => g.lines.map(r => [g, r]));
+    return `<tr class="grp"><td colspan="6"><b>${esc(list[0].dept)}</b>${list.some(g => g.urgent) ? '<em>ด่วน</em>' : ''}<span>${lines.length} รายการ · รวม ${lines.reduce((a, x) => a + Number(x[1].qty), 0)} ห่อ</span><button data-rcpt="${n}">ใบเบิก</button> <button data-slip="${n}">สติ๊กเกอร์</button></td></tr>` +
+      lines.map(([g, r]) => '<tr>' + [
+        esc(r.date) + (g.no ? '<br><small style="white-space:nowrap">' + esc(g.no) + '</small>' : ''), esc(r.name), esc(r.qty), esc(r.by),
+        esc(r.need || '') + (r.urgent ? ' <b class="bad">ด่วน</b>' : '') + (r.note ? '<br><small>' + esc(r.note) + '</small>' : ''),
+        `<button data-req="${esc(r.id)}" data-st="จ่ายครบ">จ่ายครบ</button> <button data-req="${esc(r.id)}" data-st="ยกเลิก">ยกเลิก</button>`
+      ].map(c => `<td>${c}</td>`).join('') + '</tr>').join('');
+  }).join('') || '<tr><td colspan="6">ไม่มีรายการ</td></tr>'));
+  ['iDept','qDept','sDept'].forEach(id => { const v = $(id).value; setHTML(id, options(d.depts)); if (v) $(id).value = v; });
+  $('sDept').value = $('iDept').value;
+  const v = $('qItem').value; setHTML('qItem', options(d.items)); if (v) $('qItem').value = v;
+  issued = d.issued || []; deptList = d.depts; renderIssued();
+}
+
+/* ---------- ใบจ่าย: ห่อที่จ่ายวันนี้ของหน่วยงาน ---------- */
+let issued = [], deptList = [];
+const myIssued = () => issued.filter(x => x.dept === $('iDept').value);
+function renderIssued() {
+  const list = myIssued();
+  $('issueInfo').textContent = list.length ? `จ่ายแล้ว ${list.length} ห่อ` : 'วันนี้ยังไม่ได้จ่ายห่อให้หน่วยงานนี้';
+  $('bIssueSlip').hidden = $('bIssueRcpt').hidden = !list.length;
+  $('tIssued').hidden = !list.length;
+  table('tIssued', ['รหัส','รายการ','หมดอายุ'], list.map(x => [esc(x.id), esc(x.name), esc(x.expiry)]));
+}
+function issueHtml(list) {
+  const dept = (deptList.find(x => x.id === $('iDept').value) || {name: $('iDept').value}).name;
+  const date = new Date().toLocaleDateString('en-GB');
+  const pages = [];
+  for (let i = 0; i < list.length; i += 6) pages.push(list.slice(i, i + 6));
+  return pages.map((rows, p) => `<div class="label slip">
+    <div class="sh"><b>ใบจ่าย จ่ายกลาง</b><span>${date}${pages.length > 1 ? ` (${p + 1}/${pages.length})` : ''}</span></div>
+    <div class="dp">${esc(dept)}</div>
+    <div>จ่ายรวม ${list.length} ห่อ · ท้ายแถวคือวันหมดอายุ</div>
+    <table class="iss">${rows.map(x => `<tr><td class="c">${esc(x.id)}</td><td>${esc(x.name)}</td><td class="q">${esc(String(x.expiry).slice(0, 5))}</td></tr>`).join('')}</table>
+    <div class="sg"><span>ผู้จ่าย</span><span>ผู้รับ</span></div>
+  </div>`).join('');
+}
+$('iDept').addEventListener('change', () => { $('sDept').value = $('iDept').value; renderIssued(); });
+$('sDept').addEventListener('change', () => { $('iDept').value = $('sDept').value; renderIssued(); });
+$('bIssueSlip').onclick = () => printLabels(issueHtml(myIssued()));
+$('bIssueRcpt').onclick = () => printReceipt(issueReceipt(myIssued()));
+
+/* ---------- สติ๊กเกอร์ใบเบิก 80 × 50 มม. ---------- */
+let slips = [], deptSlips = [];
+function slipHtml(g) {
+  const pages = [];
+  for (let i = 0; i < g.lines.length; i += 5) pages.push(g.lines.slice(i, i + 5));
+  // หมายเหตุยาว 2 บรรทัดวางร่วมกับรายการได้ไม่เกิน 3 แถว สั้นบรรทัดเดียวได้ 4 แถว
+  if (g.note && pages[pages.length - 1].length > (g.note.length > 45 ? 3 : 4)) pages.push([]);
+  return pages.map((lines, p) => `<div class="label slip">
+    <div class="sh"><b>ใบเบิกจ่ายกลาง</b><span>${esc(g.no)}${pages.length > 1 ? ` (${p + 1}/${pages.length})` : ''}</span></div>
+    <div class="dp">${esc(g.dept)}${g.urgent ? '<em>ด่วน</em>' : ''}</div>
+    <div>ผู้เบิก ${esc(g.by)}</div>
+    <div>วันที่เบิก ${esc(g.date)}${g.need ? ' · ต้องการใช้ ' + esc(g.need) : ''}</div>
+    <table>${lines.map(r => `<tr><td>☐ ${esc(r.name)}</td><td class="q">${esc(r.qty)}</td></tr>`).join('')}</table>
+    ${g.note && p === pages.length - 1 ? `<div class="nt">หมายเหตุ: ${esc(g.note)}</div>` : ''}
+    <div class="sg"><span>ผู้จัด</span><span>ผู้รับ</span></div>
+  </div>`).join('');
+}
+function endSlips() {
+  if (!document.body.classList.contains('pr-slip')) return;
+  document.body.classList.remove('pr-slip');
+  $('pageSize').textContent = '@page { size: A4; margin: 12mm; }';
+}
+function startPrint(page) {
+  document.body.classList.add('pr-slip');
+  $('pageSize').textContent = page;
+  window.print();
+}
+function printLabels(html) {
+  $('slips').innerHTML = html;
+  startPrint('@page { size: 80mm 50mm; margin: 0; }');
+}
+// เครื่องพิมพ์ใบเสร็จ 80 มม. (XP-80T, Vozy G80): ใช้กระดาษม้วนของไดรเวอร์แบบแนวตั้ง
+// ไม่กำหนดขนาดเอง เพราะ Chrome จะจัดหน้าที่ขนาดไม่ตรงไว้กลางกระดาษ หรือกลับเป็นแนวนอน
+function printReceipt(html) {
+  $('slips').innerHTML = html;
+  startPrint('@page { size: portrait; margin: 0; }');
+}
+const rcptHead = title => `<div class="ct">โรงพยาบาลรักษ์สกล · หน่วยจ่ายกลาง<b>${title}</b></div>`;
+const rcptSign = names => names.map(n => `<div class="sg">${n}</div>`).join('');
+function issueReceipt(list) {
+  const dept = (deptList.find(x => x.id === $('iDept').value) || {name: $('iDept').value}).name;
+  return `<div class="rcpt">${rcptHead('ใบจ่ายเครื่องมือปลอดเชื้อ')}
+    <div class="dp">${esc(dept)}</div>
+    <div>วันที่จ่าย ${new Date().toLocaleDateString('en-GB')} · รวม ${list.length} ห่อ</div>
+    <table>${list.map((x, i) => `<tr><td>${i + 1}. ${esc(x.name)}<small>${esc(x.id)} · หมดอายุ ${esc(x.expiry)}</small></td></tr>`).join('')}</table>
+    ${rcptSign(['ผู้จ่าย', 'ผู้รับ'])}
+  </div>`;
+}
+function slipReceipt(g) {
+  return `<div class="rcpt">${rcptHead('ใบเบิกจ่ายกลาง')}
+    <div class="dp">${esc(g.dept)}${g.urgent ? '<em>ด่วน</em>' : ''}</div>
+    ${g.no ? `<div>เลขที่ ${esc(g.no)}</div>` : ''}
+    <div>ผู้เบิก ${esc(g.by)}</div>
+    <div>วันที่เบิก ${esc(g.date)}${g.need ? ' · ต้องการใช้ ' + esc(g.need) : ''}</div>
+    <table>${g.lines.map(r => `<tr><td>☐ ${esc(r.name)}</td><td class="q">${esc(r.qty)}</td></tr>`).join('')}</table>
+    ${g.note ? `<div>หมายเหตุ: ${esc(g.note)}</div>` : ''}
+    ${rcptSign(['ผู้จัด', 'ผู้รับ'])}
+  </div>`;
+}
+window.addEventListener('afterprint', endSlips);
+const printSlips = list => printLabels(list.map(slipHtml).join(''));
+const printRcpts = list => printReceipt(list.map(slipReceipt).join(''));
+$('bRcpts').onclick = () => printRcpts(slips);
+$('bSlips').onclick = () => printSlips(slips);
+$('tReq').addEventListener('click', e => { const b = e.target.closest('[data-slip]'); if (b) printSlips(deptSlips[b.dataset.slip]);
+  const r = e.target.closest('[data-rcpt]'); if (r) printRcpts(deptSlips[r.dataset.rcpt]); });
+
+// ย่อตัวอักษรรายการของในห่อจนพอดีสติ๊กเกอร์ (เรียกซ้ำเมื่อเปิดแท็บ เพราะแท็บที่ซ่อนวัดขนาดไม่ได้)
+function fitLabels() {
+  // ชื่อห่อยาว: ย่อให้พอดีคอลัมน์ขวา
+  document.querySelectorAll('.label .main b.name span').forEach(el => {
+    if (!el.clientWidth) return;
+    el.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && px > 8) el.style.fontSize = (px -= 0.25) + 'px';
+  });
+  document.querySelectorAll('.label .list').forEach(el => {
+    if (!el.clientHeight) return;
+    let size = 7.5;
+    el.style.fontSize = size + 'pt';
+    while (el.scrollHeight > el.clientHeight && size > 5) el.style.fontSize = (size -= 0.25) + 'pt';
+  });
+  // ชื่อเจ้าหน้าที่ยาว: ย่อตัวอักษรบรรทัดนั้นให้พอดีช่อง ไม่ให้ชื่อขาด
+  document.querySelectorAll('.label .foot > div, .label .half .info div').forEach(el => {
+    if (!el.clientWidth) return;
+    el.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && px > 6) el.style.fontSize = (px -= 0.25) + 'px';
+  });
+}
+
+// กระปุกที่ไม่มีรายการของข้างใน ใช้สติ๊กเกอร์ครึ่งแผ่น พิมพ์ 2 ดวงต่อแผ่น ซ้าย-ขวา
+function isHalf(l) { return String(l.name).indexOf('กระปุก') === 0 && !String(l.contents || '').trim(); }
+const LOGO = '<svg aria-hidden="true"><use href="#logo"/></svg>';
+function jarSheets(jars) {
+  const half = l => `<div class="half"><b class="name">${LOGO}<span>${esc(l.name)}</span></b><div class="qr" data-code="${esc(l.packId)}"></div>
+    <small>${esc(l.packId)}${l.printed ? '<span class="copy">พิมพ์ซ้ำ</span>' : ''}</small>
+    <div class="info"><div>ผู้ผลิต ${esc(l.packer)}</div><div>ผู้ตรวจเช็ค ${esc(l.checker)}</div><div>หม้อที่นึ่ง ${esc(l.machine)}</div>
+    <div>ครั้งที่นึ่ง ${esc(l.cycle)}</div><div>วันผลิต ${esc(l.sterile)}</div><div class="exp">หมดอายุ ${esc(l.expiry)}</div></div></div>`;
+  const sorted = [...jars].sort((a, b) => String(a.packId).localeCompare(String(b.packId)));
+  let html = '';
+  for (let i = 0; i < sorted.length; i += 2) html += '<div class="label pair">' + sorted.slice(i, i + 2).map(half).join('') + '</div>';
+  return html;
+}
+
+function drawLabels(list) {
+  $('labels').innerHTML = list.filter(l => !isHalf(l)).map(l => {
+    const items = String(l.contents || '').split(/\s*,\s*/).filter(Boolean);
+    return `<div class="label">
+    <div class="top"><div class="side">${LOGO}<div class="qr" data-code="${esc(l.packId)}"></div>${esc(l.packId)}${l.printed ? '<div class="copy">พิมพ์ซ้ำ</div>' : ''}</div>
+      <div class="main"><b class="name"><span>${esc(l.name)}</span></b>
+        <div class="list${items.length > 5 ? '' : ' one'}">${items.map((t, n) => `<div>${n + 1}. ${esc(t)}</div>`).join('')}</div></div></div>
+    <div class="foot"><div>ผู้ผลิต ${esc(l.packer)}</div><div>ผู้ตรวจเช็ค ${esc(l.checker)}</div>
+      <div>หม้อที่นึ่ง ${esc(l.machine)}</div><div>ครั้งที่นึ่ง ${esc(l.cycle)}</div>
+      <div class="full">วันผลิต ${esc(l.sterile)}</div><div class="full exp">หมดอายุ ${esc(l.expiry)}</div></div></div>`; }).join('') + jarSheets(list.filter(isHalf));
+  current = list;
+  printInfo();
+  fitLabels();
+  document.querySelectorAll('.qr').forEach(el => {
+    if (window.QRCode) new QRCode(el, {text: el.dataset.code, width: 160, height: 160});
+    else el.textContent = 'โหลด QR ไม่ได้';
+  });
+}
+
+// แท็บด้านบนของแต่ละหน้า ถ้าไม่ระบุชื่อจะเปิดแท็บแรก
+function tab(sec, name) {
+  const btns = $(sec) ? $(sec).querySelectorAll('.subtabs [data-tab]') : [];
+  if (!btns.length) return;
+  const on = name || btns[0].dataset.tab;
+  btns.forEach(b => { b.classList.toggle('on', b.dataset.tab === on); b.setAttribute('aria-selected', b.dataset.tab === on); });
+  $(sec).querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== on);
+}
+function loadTab(name) {
+  tab('load', name);
+  document.querySelectorAll('.rail [data-sub]').forEach(b => b.classList.toggle('on', b.dataset.sub === name && $('load').classList.contains('on')));
+}
+document.querySelectorAll('.subtabs [data-tab]').forEach(b => b.onclick = () => {
+  const sec = b.closest('section').id;
+  if (sec === 'load') loadTab(b.dataset.tab); else tab(sec, b.dataset.tab);
+});
+$('alert').onclick = () => $('alert').className = '';
+document.addEventListener('click', e => { if (e.target.closest('button.main, [data-save], [data-req]')) $('alert').className = ''; }, true);
+function go(id, sub) { endSlips(); hideMsg(); $('alert').className = ''; $('cancelBox').hidden = true; if (id === 'print') resetPrint(); show(id); if (id === 'load') loadTab(sub || 'open'); else tab(id, sub); window.scrollTo(0, 0); if (id === 'print' || id === 'home') refresh(); }
+Object.entries(TABS).forEach(([id, t]) => {
+  if (id === 'report') $('nav').appendChild(document.createElement('hr'));
+  const b = document.createElement('button');
+  b.dataset.t = id; b.onclick = () => go(id);
+  b.innerHTML = `<span class="num">${t[0]}</span><span class="txt">${t[1]}<small>${t[2]}</small></span><span class="badge"></span>`;
+  $('nav').appendChild(b);
+});
+document.querySelectorAll('.rail [data-go]').forEach(b => b.onclick = () => go(b.dataset.go, b.dataset.sub));
+$('today').textContent = new Date().toLocaleDateString('th-TH', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+$('bLoad').onclick = () => {
+  const f = {machine: $('machine').value, cycle: $('cycle').value, packer: $('packer').value, checker: $('checker').value,
+    newPacks: [...document.querySelectorAll('.qty')].filter(i => Number(i.value) > 0).map(i => ({itemId: i.dataset.id, qty: i.value})),
+    reIds: [...document.querySelectorAll('.re:checked')].map(i => i.value)};
+  call('apiCreateLoad', [f], r => { document.querySelectorAll('.qty').forEach(i => i.value = ''); document.querySelectorAll('.re').forEach(i => i.checked = false); drawLabels(r.labels); newLoad = r.loadId; $('code').value = ''; $('cycle').value = ''; show('print');
+    msg(`เปิดรอบ ${r.loadId} จำนวน ${r.labels.length} ห่อแล้ว`, true); refresh(); });
+};
+
+document.addEventListener('click', e => {
+  const s = e.target.dataset.save;
+  if (s) {
+    const row = e.target.closest('tr');
+    call('apiSetResult', [s, row.querySelector('.ci').value, row.querySelector('.bi').value, row.querySelector('.mech').value, row.querySelector('.bd').value], r => {
+      msg('ผลรอบนึ่ง: ' + r.result + (r.recall.length ? '\nต้องเรียกคืน:\n' + r.recall.join('\n') : '') + (r.review.length ? '\nให้ทีม IC พิจารณาเรียกคืน (รอบก่อนหน้า):\n' + r.review.join('\n') : ''), r.result !== 'ไม่ผ่าน', r.result === 'ไม่ผ่าน' ? 'บันทึกแล้ว · รอบไม่ผ่าน' : 'บันทึกแล้ว'); refresh(); });
+  }
+  const c = e.target.dataset.cancel;
+  if (c) {
+    const l = loadList.find(x => x.id === c);
+    cancelId = c;
+    $('cancelText').textContent = `ยกเลิกรอบ ${c} (${l.machine} รอบ ${l.cycle}, ${l.packs.length} ห่อ) สติ๊กเกอร์ของรอบนี้ต้องทิ้ง ห้ามติดห่อ`;
+    $('cancelWhy').value = ''; $('cancelBox').hidden = false; $('cancelBox').scrollIntoView({block: 'nearest'});
+  }
+  const ed = e.target.dataset.edit;
+  if (ed) { tab('master', 'form'); itemForm(allItems.find(i => i.id === ed)); $('mName').focus(); }
+  const q = e.target.dataset.req;
+  if (q) call('apiCloseRequest', [q, e.target.dataset.st], r => { msg(r, true); refresh(); });
+});
+
+function onEnter(id, fn) { $(id).addEventListener('keydown', e => { if (e.key === 'Enter' && $(id).value.trim()) fn(); }); }
+function scan(input, fn, args) {
+  $(input).value = ''; $(input).focus();
+  call(fn, args, r => { msg(r, true); refresh(); });
+}
+onEnter('iPack', () => scan('iPack', 'apiIssue', [$('iPack').value, $('iDept').value]));
+onEnter('rPack', () => scan('rPack', 'apiReturn', [$('rPack').value, $('rMode').value, $('rReason').value]));
+$('bReq').onclick = () => call('apiRequest', [{deptId: $('qDept').value, itemId: $('qItem').value, qty: $('qQty').value, by: $('qBy').value}], r => { msg(r, true); refresh(); });
+const find = () => {
+  const key = $('code').value;
+  $('pLoad').value = ''; $('pPack').value = ''; fillPick(); drawLabels([]);
+  call('apiLabels', [key], l => { drawLabels(l); msg(`พบ ${l.length} ดวง`, true, 'โหลดแล้ว'); });
+};
+$('bFind').onclick = find;
+$('pLoad').onchange = () => { $('pPack').value = ''; fillPick(); pickLabels(); };
+$('pPack').onchange = pickLabels;
+onEnter('code', find);
+$('bItem').onclick = () => call('apiSaveItem', [{id: $('mId').value, name: $('mName').value, category: $('mCat').value, wrap: $('mWrap').value,
+  days: $('mDays').value, contents: $('mContents').value, active: $('mActive').checked, isEdit: editing}], r => { msg(r, true); itemForm(); refresh(); });
+$('bClear').onclick = () => itemForm();
+$('bDept').onclick = () => call('apiSaveDept', [{id: $('dId').value, name: $('dName').value, contact: $('dContact').value}],
+  r => { msg(r, true); ['dId','dName','dContact'].forEach(id => $(id).value = ''); refresh(); });
+$('showDone').onchange = () => { $('pLoad').value = ''; $('pPack').value = ''; fillPick(); drawLabels([]); };
+$('bPrint').onclick = () => {
+  if (!current.length) return msg('เลือกรอบนึ่งหรือรหัสห่อก่อน', false);
+  if (current.some(l => l.printed) && !$('why').value) return msg('เลือกเหตุผลที่พิมพ์ซ้ำก่อน', false);
+  window.print();
+  $('askText').textContent = `สติ๊กเกอร์ออกครบ ${current.length} ดวงไหม`;
+  $('askPrinted').hidden = false;
+  $('askPrinted').scrollIntoView({block: 'nearest'});
+};
+$('bNotDone').onclick = () => { $('askPrinted').hidden = true; msg('ให้พิมพ์ใหม่ แล้วกด "ออกครบแล้ว" เมื่อได้ครบ', false, 'ยังไม่บันทึกว่าพิมพ์แล้ว'); };
+$('bDone').onclick = () => {
+  const ids = current.map(l => l.packId);
+  call('apiMarkPrinted', [ids, $('why').value], r => { loadList.forEach(l => l.packs.forEach(p => { if (ids.includes(p.id)) p.printed = true; })); resetPrint(); msg(r, true); refresh(); });
+};
+$('bCancelNo').onclick = () => { $('cancelBox').hidden = true; };
+$('bCancelYes').onclick = () => call('apiCancelLoad', [cancelId, $('cancelWhy').value], r => { $('cancelBox').hidden = true; loadList = loadList.filter(l => l.id !== cancelId); drawLabels([]); msg(r, true); refresh(); });
+document.querySelectorAll('[data-print]').forEach(b => b.onclick = () => window.print());
+
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+$('from').value = iso(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+$('to').value = iso(new Date());
+
+function grid(title, head, rows) {
+  const tr = (cells, tag) => '<tr>' + cells.map(c => '<' + tag + '>' + esc(c) + '</' + tag + '>').join('') + '</tr>';
+  return '<h3>' + esc(title) + '</h3><table>' + tr(head, 'th') + (rows.length ? rows.map(r => tr(r, 'td')).join('') : '<tr><td colspan="' + head.length + '">ไม่มีข้อมูล</td></tr>') + '</table>';
+}
+$('bReport').onclick = () => call('apiReport', [$('from').value, $('to').value], r => {
+  hideMsg();
+  $('rOut').innerHTML = '<svg class="report-logo" role="img" aria-label="โรงพยาบาลรักษ์สกล"><use href="#logo"/></svg><h2>รายงานหน่วยจ่ายกลาง ' + esc(r.from) + ' ถึง ' + esc(r.to) + '</h2><div>จัดทำ ' + esc(r.at) + ' โดย ' + esc(r.by) + '</div>' +
+    grid('ตัวชี้วัดคุณภาพ', ['ตัวชี้วัด', 'จำนวน', 'จากทั้งหมด', 'ร้อยละ'], r.kpi) +
+    grid('ปริมาณงาน', ['รายการ', 'จำนวน'], r.totals) +
+    grid('ห่อที่ผลิตแยกรายการ', ['รายการ', 'ห่อ'], r.byItem) +
+    grid('ห่อที่จ่ายแยกหน่วยงาน', ['หน่วยงาน', 'ห่อ'], r.byDept) +
+    grid('สาเหตุรับคืนรีสเตอไรล์', ['สาเหตุ', 'ห่อ'], r.byReason) +
+    grid('ห่อจากรอบที่ไม่ผ่าน (การตามรอยและเรียกคืน)', ['รหัสห่อ', 'รอบ', 'สถานะปัจจุบัน', 'จ่ายล่าสุดให้'], r.recall) +
+    grid('บันทึกรอบนึ่ง', ['วันที่', 'เครื่อง', 'รอบ', 'รหัสรอบ', 'เชิงกล', 'B-D', 'CI', 'BI', 'ผล', 'ผู้บันทึก', 'ห่อ'], r.loads) +
+    '<h3>การวิเคราะห์และแนวทางแก้ไข</h3><div id="noteOut" style="white-space:pre-wrap;min-height:50px">' + esc($('note').value) + '</div>' +
+    '<div class="sign"><div>..............................<br>ผู้จัดทำ</div><div>..............................<br>หัวหน้าหน่วยจ่ายกลาง</div><div>..............................<br>พยาบาลควบคุมการติดเชื้อ (ICN)</div></div>';
+});
+$('note').oninput = () => { if ($('noteOut')) $('noteOut').textContent = $('note').value; };
+
+// ภาพหน้าแรก: เก็บสำเนาในเครื่องให้ขึ้นทันที แล้วโหลดล่าสุดจากชีต
+// ถ้ายังไม่ได้ใส่ภาพเอง ใช้ภาพโรงพยาบาลชุดเดียวกับระบบบริหารความเสี่ยง
+const LOBBY = 'https://raksakon-time.github.io/raksakon-risk-web/hero.jpg';
+function setPhoto(src) { $('heroPhoto').src = String(src).indexOf('data:image/') === 0 ? src : LOBBY; }
+function keepPhoto(src) { setPhoto(src); try { localStorage.setItem('cssdPhoto', src); } catch (e) {} }
+try { setPhoto(localStorage.getItem('cssdPhoto') || ''); } catch (e) {}
+google.script.run.withSuccessHandler(keepPhoto).withFailureHandler(() => {}).apiPhoto();
+document.querySelectorAll('.photofile').forEach(input => input.onchange = () => {
+  const file = input.files[0]; input.value = '';
+  if (!file) return;
+  const bad = () => msg('เปิดไฟล์ภาพไม่ได้ ให้เลือกไฟล์ .jpg หรือ .png', false, 'ใส่ภาพไม่สำเร็จ');
+  const reader = new FileReader(), img = new Image();
+  reader.onload = () => img.src = reader.result;
+  reader.onerror = img.onerror = bad;
+  // ย่อภาพในเครื่องก่อนส่ง
+  img.onload = () => {
+    const c = document.createElement('canvas'), k = Math.min(1, 1200 / img.width);
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    let q = 0.85, src = c.toDataURL('image/jpeg', q);
+    while (src.length > 300000 && q > 0.4) src = c.toDataURL('image/jpeg', q -= 0.1);
+    call('apiSavePhoto', [src], r => { keepPhoto(src); msg(r, true); });
+  };
+  reader.readAsDataURL(file);
+});
+$('home').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, b.dataset.sub); });
+show('home');
+refresh();
+</script>
+</body>
+</html>
