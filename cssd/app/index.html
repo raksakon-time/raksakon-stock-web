@@ -133,17 +133,25 @@
   /* โลโก้และ QR อยู่คอลัมน์ซ้าย ชื่อห่อและรายการอยู่ขวา */
   .label .top { display: flex; gap: 2mm; flex: 1; min-height: 0; }
   .label .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-  .label .side svg { display: block; width: 11.2mm; height: 5mm; margin: 0 auto 0.8mm; }
-  .label .list { flex: 1; min-width: 0; min-height: 0; margin-top: 0.5mm; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5mm; align-content: start; }
-  .label .list.one { grid-template-columns: 1fr; }
+  .label .side svg { display: block; width: 11.2mm; height: 5mm; margin: 0 auto 0.5mm; }
+  .label .list { flex: 1; min-width: 0; min-height: 0; margin-top: 0.3mm; overflow: hidden; line-height: 1.17; columns: 2; column-gap: 1.5mm; column-fill: auto; overflow-wrap: anywhere; }
+  .label .list > div { break-inside: avoid; padding-left: 1.25em; text-indent: -1.25em; }
+  .label .list.one { columns: 1; }
+  /* ห่อที่มีรายการมาก: ย่อ QR ลงเล็กน้อย ให้รายการมีที่พอจะตัวใหญ่ขึ้น */
+  .label.dense .top { gap: 1.2mm; }
+  .label.dense .side { width: 16mm; font-size: 5.5pt; white-space: nowrap; }
+  .label.dense .qr, .label.dense .qr img, .label.dense .qr canvas { width: 15mm !important; height: 15mm !important; }
+  .label.dense .qr { margin: 0 auto; }
+  .label.dense .list { column-gap: 1mm; line-height: 1.14; }
+  .label.dense .list > div { padding-left: 0.9em; text-indent: -0.9em; letter-spacing: -0.1pt; }
   .label .side { width: 18mm; flex: none; text-align: center; font-size: 6pt; font-weight: bold; }
   .label .qr { width: 18mm; height: 18mm; }
   .label .qr img, .label .qr canvas { width: 18mm !important; height: 18mm !important; }
-  .label .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2mm; border-top: 0.3mm solid #000; white-space: nowrap; }
+  .label .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2mm; border-top: 0.3mm solid #000; white-space: nowrap; line-height: 1.18; }
   .label .foot > div { overflow: hidden; }
   .label .foot .full { grid-column: 1 / -1; }
-  .label .exp { font-size: 9pt; font-weight: bold; }
-  .label .copy { font-size: 8pt; border: 0.3mm solid #000; margin-top: 0.5mm; }
+  .label .exp { font-size: 16pt; line-height: 1.1; font-weight: bold; }
+  .label .copy { font-size: 7pt; line-height: 1.15; border: 0.3mm solid #000; }
   .label.pair { position: relative; display: grid; grid-template-columns: 33.5mm 34.5mm; column-gap: 3mm; }
   .label.pair::after { content: ""; position: absolute; left: calc(36.8mm + var(--shift, 3mm)); top: 0; bottom: 0; border-left: 0.2mm dashed #000; }
   .label .half { display: flex; flex-direction: column; align-items: center; min-width: 0; overflow: hidden; font-size: 7pt; line-height: 1.3; }
@@ -155,7 +163,7 @@
   .label .half .copy { font-size: 6pt; margin: 0 0 0 1mm; padding: 0 0.5mm; }
   .label .half .info { align-self: stretch; white-space: nowrap; }
   .label .half .info div { overflow: hidden; text-overflow: ellipsis; }
-  .label .half .exp { font-size: 8pt; }
+  .label .half .exp { font-size: 12pt; }
   .confirm { border: 2px solid #b7791f; background: #fff8e6; border-radius: 8px; padding: 12px; margin: 10px 0; }
   #printInfo { font-weight: 700; margin: 10px 0; }
   [hidden] { display: none !important; }
@@ -914,9 +922,16 @@ function fitLabels() {
   });
   document.querySelectorAll('.label .list').forEach(el => {
     if (!el.clientHeight) return;
-    let size = 7.5;
-    el.style.fontSize = size + 'pt';
-    while (el.scrollHeight > el.clientHeight && size > 5) el.style.fontSize = (size -= 0.25) + 'pt';
+    // ให้ตัวอักษรรายการใหญ่ที่สุดที่ยังพอดี โดยลองทั้งแบบ 1 และ 2 คอลัมน์
+    const fit = one => {
+      el.classList.toggle('one', one);
+      let size = 12;
+      el.style.fontSize = size + 'pt';
+      while ((el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth) && size > 5) el.style.fontSize = (size -= 0.25) + 'pt';
+      return size;
+    };
+    const single = fit(true);
+    if (fit(false) <= single) fit(true);
   });
   // ชื่อเจ้าหน้าที่ยาว: ย่อตัวอักษรบรรทัดนั้นให้พอดีช่อง ไม่ให้ชื่อขาด
   document.querySelectorAll('.label .foot > div, .label .half .info div').forEach(el => {
@@ -929,12 +944,14 @@ function fitLabels() {
 
 // กระปุกที่ไม่มีรายการของข้างใน ใช้สติ๊กเกอร์ครึ่งแผ่น พิมพ์ 2 ดวงต่อแผ่น ซ้าย-ขวา
 function isHalf(l) { return String(l.name).indexOf('กระปุก') === 0 && !String(l.contents || '').trim(); }
+// วันที่บนสติ๊กเกอร์เป็น พ.ศ. แบบย่อ: 07/01/2027 -> 07/01/70
+const beDate = s => String(s || '').replace(/^(\d{2}\/\d{2}\/)(\d{4})$/, (m, dm, y) => dm + String(Number(y) + 543).slice(-2));
 const LOGO = '<svg aria-hidden="true"><use href="#logo"/></svg>';
 function jarSheets(jars) {
   const half = l => `<div class="half"><b class="name">${LOGO}<span>${esc(l.name)}</span></b><div class="qr" data-code="${esc(l.packId)}"></div>
     <small>${esc(l.packId)}${l.printed ? '<span class="copy">พิมพ์ซ้ำ</span>' : ''}</small>
     <div class="info"><div>ผู้ผลิต ${esc(l.packer)}</div><div>ผู้ตรวจเช็ค ${esc(l.checker)}</div><div>หม้อที่นึ่ง ${esc(l.machine)}</div>
-    <div>ครั้งที่นึ่ง ${esc(l.cycle)}</div><div>วันผลิต ${esc(l.sterile)}</div><div class="exp">หมดอายุ ${esc(l.expiry)}</div></div></div>`;
+    <div>ครั้งที่นึ่ง ${esc(l.cycle)}</div><div>วันผลิต ${esc(beDate(l.sterile))}</div><div class="exp">หมดอายุ ${esc(beDate(l.expiry))}</div></div></div>`;
   const sorted = [...jars].sort((a, b) => String(a.packId).localeCompare(String(b.packId)));
   let html = '';
   for (let i = 0; i < sorted.length; i += 2) html += '<div class="label pair">' + sorted.slice(i, i + 2).map(half).join('') + '</div>';
@@ -944,13 +961,13 @@ function jarSheets(jars) {
 function drawLabels(list) {
   $('labels').innerHTML = list.filter(l => !isHalf(l)).map(l => {
     const items = String(l.contents || '').split(/\s*,\s*/).filter(Boolean);
-    return `<div class="label">
+    return `<div class="label${items.length > 8 ? ' dense' : ''}">
     <div class="top"><div class="side">${LOGO}<div class="qr" data-code="${esc(l.packId)}"></div>${esc(l.packId)}${l.printed ? '<div class="copy">พิมพ์ซ้ำ</div>' : ''}</div>
       <div class="main"><b class="name"><span>${esc(l.name)}</span></b>
         <div class="list${items.length > 5 ? '' : ' one'}">${items.map((t, n) => `<div>${n + 1}. ${esc(t)}</div>`).join('')}</div></div></div>
     <div class="foot"><div>ผู้ผลิต ${esc(l.packer)}</div><div>ผู้ตรวจเช็ค ${esc(l.checker)}</div>
       <div>หม้อที่นึ่ง ${esc(l.machine)}</div><div>ครั้งที่นึ่ง ${esc(l.cycle)}</div>
-      <div class="full">วันผลิต ${esc(l.sterile)}</div><div class="full exp">หมดอายุ ${esc(l.expiry)}</div></div></div>`; }).join('') + jarSheets(list.filter(isHalf));
+      <div class="full">วันผลิต ${esc(beDate(l.sterile))}</div><div class="full exp">หมดอายุ ${esc(beDate(l.expiry))}</div></div></div>`; }).join('') + jarSheets(list.filter(isHalf));
   current = list;
   printInfo();
   fitLabels();
