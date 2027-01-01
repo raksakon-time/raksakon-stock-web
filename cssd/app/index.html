@@ -990,9 +990,9 @@ function fitLabels() {
   });
   document.querySelectorAll('.label .list').forEach(el => {
     if (!el.clientHeight) return;
-    // ทุกใบใช้ 8pt เท่ากัน ย่อเฉพาะใบที่รายการยาวเกินจนใส่ไม่หมด เพื่อไม่ให้รายการตกหาย
+    // Set ตั้งแต่ 8 รายการใช้ 8pt นอกนั้น 10pt จบในดวงเดียว ย่อต่อเฉพาะใบที่ยังใส่ไม่หมด
     const over = () => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
-    let size = 8;
+    let size = el.children.length >= 8 ? 8 : 10;
     const put = () => { el.style.fontSize = size + 'pt'; el.classList.add('one'); if (over()) el.classList.remove('one'); };
     put();
     while (over() && size > 5) { size -= 0.25; put(); }
