@@ -196,7 +196,11 @@
   }
   #slips { display: none; }
   .slip .sh { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.3mm solid #000; white-space: nowrap; }
-  .slip .sh b { font-size: 11pt; }
+  .slip .sh b { flex: 1; font-size: 11pt; }
+  /* โลโก้ รพ. บนสุดของใบ พิมพ์สีดำเพราะเครื่องความร้อนพิมพ์สีเดียว */
+  .slip .sh svg { width: 13mm; height: 5.8mm; flex: none; align-self: center; margin-right: 1.5mm; }
+  .rcpt { --logo-fill: #000; }
+  .rcpt .ct svg { display: block; width: 32mm; height: 14.2mm; margin: 0 auto 1mm; }
   .slip .dp { line-height: 1.5; font-size: 12pt; font-weight: bold; white-space: nowrap; overflow: hidden; }
   .slip .dp em { display: inline-block; line-height: 1.25; font-style: normal; font-size: 9pt; border: 0.4mm solid #000; padding: 0 1mm; margin-left: 2mm; }
   .slip table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8.5pt; margin-top: 0.5mm; }
@@ -895,7 +899,7 @@ function issueHtml(list) {
   const pages = [];
   for (let i = 0; i < list.length; i += 6) pages.push(list.slice(i, i + 6));
   return pages.map((rows, p) => `<div class="label slip">
-    <div class="sh"><b>ใบจ่าย จ่ายกลาง</b><span>${date}${pages.length > 1 ? ` (${p + 1}/${pages.length})` : ''}</span></div>
+    <div class="sh">${LOGO}<b>ใบจ่าย จ่ายกลาง</b><span>${date}${pages.length > 1 ? ` (${p + 1}/${pages.length})` : ''}</span></div>
     <div class="dp">${esc(dept)}</div>
     <div>จ่ายรวม ${list.length} ห่อ · ท้ายแถวคือวันหมดอายุ</div>
     <table class="iss">${rows.map(x => `<tr><td class="c">${esc(x.id)}</td><td>${esc(x.name)}</td><td class="q">${esc(String(x.expiry).slice(0, 5))}</td></tr>`).join('')}</table>
@@ -915,7 +919,7 @@ function slipHtml(g) {
   // หมายเหตุยาว 2 บรรทัดวางร่วมกับรายการได้ไม่เกิน 3 แถว สั้นบรรทัดเดียวได้ 4 แถว
   if (g.note && pages[pages.length - 1].length > (g.note.length > 45 ? 3 : 4)) pages.push([]);
   return pages.map((lines, p) => `<div class="label slip">
-    <div class="sh"><b>ใบเบิกจ่ายกลาง</b><span>${esc(g.no)}${pages.length > 1 ? ` (${p + 1}/${pages.length})` : ''}</span></div>
+    <div class="sh">${LOGO}<b>ใบเบิกจ่ายกลาง</b><span>${esc(g.no)}${pages.length > 1 ? ` (${p + 1}/${pages.length})` : ''}</span></div>
     <div class="dp">${esc(g.dept)}${g.urgent ? '<em>ด่วน</em>' : ''}</div>
     <div>ผู้เบิก ${esc(g.by)}</div>
     <div>วันที่เบิก ${esc(g.date)}${g.need ? ' · ต้องการใช้ ' + esc(g.need) : ''}</div>
@@ -944,7 +948,7 @@ function printReceipt(html) {
   $('slips').innerHTML = html;
   startPrint('@page { size: portrait; margin: 0; }');
 }
-const rcptHead = title => `<div class="ct">โรงพยาบาลรักษ์สกล · หน่วยจ่ายกลาง<b>${title}</b></div>`;
+const rcptHead = title => `<div class="ct">${LOGO}โรงพยาบาลรักษ์สกล · หน่วยจ่ายกลาง<b>${title}</b></div>`;
 const rcptSign = names => names.map(n => `<div class="sg">${n}</div>`).join('');
 function issueReceipt(list) {
   const dept = (deptList.find(x => x.id === $('iDept').value) || {name: $('iDept').value}).name;
