@@ -125,7 +125,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   #loading { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 6; background: linear-gradient(90deg, transparent, var(--teal), transparent) no-repeat; background-size: 40% 100%; animation: load 1s linear infinite; }
   @keyframes load { from { background-position: -60% 0; } to { background-position: 160% 0; } }
-  .label { width: 80mm; height: 50mm; border: 1px dashed #888; background: #fff; padding: 1.5mm 7mm 1.5mm 2mm; display: inline-flex; flex-direction: column; margin: 2mm; overflow: hidden; font-family: Tahoma, sans-serif; font-size: 7.5pt; line-height: 1.25; color: #000; }
+  .label { width: 80mm; height: 50mm; border: 1px dashed #888; background: #fff; padding: 1.5mm calc(7mm - var(--shift, 3mm)) 1.5mm calc(2mm + var(--shift, 3mm)); display: inline-flex; flex-direction: column; margin: 2mm; overflow: hidden; font-family: Tahoma, sans-serif; font-size: 7.5pt; line-height: 1.25; color: #000; }
   /* โลโก้ รพ. หน้าชื่อห่อ พิมพ์เป็นสีดำเพราะเครื่องสติ๊กเกอร์พิมพ์สีเดียว */
   .label { --logo-fill: #000; }
   .label b.name { display: flex; align-items: center; gap: 1.5mm; font-size: 11pt; line-height: 1.2; white-space: nowrap; overflow: hidden; border-bottom: 0.3mm solid #000; }
@@ -145,7 +145,7 @@
   .label .exp { font-size: 9pt; font-weight: bold; }
   .label .copy { font-size: 8pt; border: 0.3mm solid #000; margin-top: 0.5mm; }
   .label.pair { position: relative; display: grid; grid-template-columns: 33.5mm 34.5mm; column-gap: 3mm; }
-  .label.pair::after { content: ""; position: absolute; left: 36.8mm; top: 0; bottom: 0; border-left: 0.2mm dashed #000; }
+  .label.pair::after { content: ""; position: absolute; left: calc(36.8mm + var(--shift, 3mm)); top: 0; bottom: 0; border-left: 0.2mm dashed #000; }
   .label .half { display: flex; flex-direction: column; align-items: center; min-width: 0; overflow: hidden; font-size: 7pt; line-height: 1.3; }
   .label .half b.name { display: block; font-size: 8.5pt; border: 0; white-space: normal; text-align: center; }
   .label .half b.name svg { width: 8mm; height: 3.56mm; vertical-align: -0.7mm; margin-right: 1mm; }
@@ -458,7 +458,8 @@
       <label>รหัสห่อ<select id="pPack"></select></label><br>
       <label>หรือยิง QR / พิมพ์รหัสเอง<input id="code" autocomplete="off"></label>
       <button id="bFind">ค้นหา</button><br>
-      <label><input id="showDone" type="checkbox"> แสดงรอบที่พิมพ์แล้ว (พิมพ์ซ้ำ)</label>
+      <label><input id="showDone" type="checkbox"> แสดงรอบที่พิมพ์แล้ว (พิมพ์ซ้ำ)</label><br>
+      <label>ตัวอักษรตกขอบซ้าย: เลื่อนไปทางขวา (จำไว้ในเครื่องนี้)<select id="pShift"><option value="0">0 มม.</option><option value="1">1 มม.</option><option value="2">2 มม.</option><option value="3">3 มม. (ปกติ)</option><option value="4">4 มม.</option><option value="5">5 มม.</option></select></label>
       <p id="printInfo"></p>
       <label id="whyBox" hidden>เหตุผลที่พิมพ์ซ้ำ<select id="why"><option value="">เลือกเหตุผล</option><option>สติ๊กเกอร์ชำรุดหรือหลุด</option><option>พิมพ์ไม่ชัดหรือตกขอบ</option><option>กระดาษติดหรือหมด</option><option>อื่นๆ</option></select></label>
       <button class="main" id="bPrint">พิมพ์</button>
@@ -1038,6 +1039,10 @@ $('bItem').onclick = () => call('apiSaveItem', [{id: $('mId').value, name: $('mN
 $('bClear').onclick = () => itemForm();
 $('bDept').onclick = () => call('apiSaveDept', [{id: $('dId').value, name: $('dName').value, contact: $('dContact').value}],
   r => { msg(r, true); ['dId','dName','dContact'].forEach(id => $(id).value = ''); refresh(); });
+// ตำแหน่งพิมพ์สติ๊กเกอร์ต่างกันตามเครื่องพิมพ์ จึงตั้งแยกในแต่ละเครื่อง
+const setShift = v => { $('pShift').value = v; if (!$('pShift').value) $('pShift').value = '3'; document.documentElement.style.setProperty('--shift', $('pShift').value + 'mm'); };
+try { setShift(localStorage.getItem('cssdShift') || '3'); } catch (e) { setShift('3'); }
+$('pShift').onchange = () => { setShift($('pShift').value); try { localStorage.setItem('cssdShift', $('pShift').value); } catch (e) {} };
 $('showDone').onchange = () => { $('pLoad').value = ''; $('pPack').value = ''; fillPick(); drawLabels([]); };
 $('bPrint').onclick = () => {
   if (!current.length) return msg('เลือกรอบนึ่งหรือรหัสห่อก่อน', false);
