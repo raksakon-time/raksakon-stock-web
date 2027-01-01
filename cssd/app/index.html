@@ -87,6 +87,7 @@
   .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; overflow-x: auto; box-shadow: 0 1px 3px rgba(11,42,74,.06); }
   h2 { font-size: 16px; margin: 0 0 12px; color: var(--navy); }
   label { display: inline-block; margin: 0 12px 12px 0; font-size: 13.5px; color: var(--mute); }
+  .bed { display: block; margin-top: 2px; font-weight: 700; }
   input, select { font: inherit; display: block; height: 42px; padding: 8px 10px; margin-top: 3px; border: 1px solid #cbd5e1; border-radius: 8px; min-width: 170px; background: #fff; color: var(--ink); }
   input[type=checkbox] { display: inline; min-width: 0; height: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -451,8 +452,8 @@
   <section id="report">
     <div class="card noprint">
       <h2>รายงานสถิติ (IC / HA)</h2>
-      <label>ตั้งแต่วันที่<input id="from" type="date"></label>
-      <label>ถึงวันที่<input id="to" type="date"></label>
+      <label>ตั้งแต่วันที่<input id="from" type="date"><small class="bed" id="fromBe"></small></label>
+      <label>ถึงวันที่<input id="to" type="date"><small class="bed" id="toBe"></small></label>
       <button class="main" id="bReport">แสดงรายงาน</button> <button data-print="1">พิมพ์รายงาน</button>
       <label style="display:block">การวิเคราะห์และแนวทางแก้ไข (พิมพ์ลงในรายงาน)<textarea id="note"></textarea></label>
     </div>
@@ -668,6 +669,10 @@ const queue = [];
 function spin(n) { loading += n; $('loading').hidden = !loading; }
 function lock(on) { busy = on; document.querySelectorAll('section button:not([data-tab]):not([data-go]), #pLoad, #pPack').forEach(b => b.disabled = on); }
 // งานบันทึกเข้าคิวทีละรายการ ยิงรหัสต่อกันได้โดยไม่ต้องรอ
+// แสดงวันที่ทุกหน้าเป็น พ.ศ. ย่อ: 07/01/2027 -> 07/01/70 (ในชีตยังเก็บเป็นวันที่จริงตามเดิม)
+const beText = s => String(s).replace(/\b(\d{2}\/\d{2}\/)(20\d\d)\b/g, (m, dm, y) => dm + String(Number(y) + 543).slice(-2));
+const be = v => typeof v === 'string' ? beText(v) : Array.isArray(v) ? v.map(be) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, be(x)])) : v;
+const beDay = v => v ? beText(v.split('-').reverse().join('/')) : '';
 function call(fn, args, done) {
   const key = fn + JSON.stringify(args);
   if (key === running || queue.some(j => j.key === key)) return;
@@ -682,11 +687,11 @@ function next() {
   working(reading ? 'กำลังโหลด…' : 'กำลังบันทึก…');
   const end = () => { running = ''; lock(false); spin(-1); hideMsg(); };
   google.script.run
-    .withSuccessHandler(r => { end(); job.done(r); next(); })
+    .withSuccessHandler(r => { end(); job.done(be(r)); next(); })
     .withFailureHandler(e => {
       end();
       const skipped = queue.splice(0).length;
-      msg((e.message || String(e)) + (skipped ? `\nอีก ${skipped} รายการที่ยิงต่อยังไม่ได้บันทึก ให้ยิงใหม่` : ''), false, reading ? 'โหลดไม่สำเร็จ' : 'บันทึกไม่สำเร็จ');
+      msg(beText(e.message || String(e)) + (skipped ? `\nอีก ${skipped} รายการที่ยิงต่อยังไม่ได้บันทึก ให้ยิงใหม่` : ''), false, reading ? 'โหลดไม่สำเร็จ' : 'บันทึกไม่สำเร็จ');
     })
     [job.fn](...job.args);
 }
@@ -708,8 +713,8 @@ function refresh() {
   const mine = ++latest;
   spin(1);
   google.script.run
-    .withSuccessHandler(d => { spin(-1); if (mine !== latest) return; loaded = true; render(d); summary(d); })
-    .withFailureHandler(e => { spin(-1); msg('โหลดข้อมูลไม่สำเร็จ: ' + (e.message || e), false); })
+    .withSuccessHandler(d => { spin(-1); if (mine !== latest) return; loaded = true; const v = be(d); render(v); summary(v); })
+    .withFailureHandler(e => { spin(-1); msg('โหลดข้อมูลไม่สำเร็จ: ' + beText(e.message || e), false); })
     .apiInit();
 }
 
@@ -828,7 +833,7 @@ function renderIssued() {
 }
 function issueHtml(list) {
   const dept = (deptList.find(x => x.id === $('iDept').value) || {name: $('iDept').value}).name;
-  const date = new Date().toLocaleDateString('en-GB');
+  const date = beText(new Date().toLocaleDateString('en-GB'));
   const pages = [];
   for (let i = 0; i < list.length; i += 6) pages.push(list.slice(i, i + 6));
   return pages.map((rows, p) => `<div class="label slip">
@@ -887,7 +892,7 @@ function issueReceipt(list) {
   const dept = (deptList.find(x => x.id === $('iDept').value) || {name: $('iDept').value}).name;
   return `<div class="rcpt">${rcptHead('ใบจ่ายเครื่องมือปลอดเชื้อ')}
     <div class="dp">${esc(dept)}</div>
-    <div>วันที่จ่าย ${new Date().toLocaleDateString('en-GB')} · รวม ${list.length} ห่อ</div>
+    <div>วันที่จ่าย ${beText(new Date().toLocaleDateString('en-GB'))} · รวม ${list.length} ห่อ</div>
     <table>${list.map((x, i) => `<tr><td>${i + 1}. ${esc(x.name)}<small>${esc(x.id)} · หมดอายุ ${esc(x.expiry)}</small></td></tr>`).join('')}</table>
     ${rcptSign(['ผู้จ่าย', 'ผู้รับ'])}
   </div>`;
@@ -944,14 +949,12 @@ function fitLabels() {
 
 // กระปุกที่ไม่มีรายการของข้างใน ใช้สติ๊กเกอร์ครึ่งแผ่น พิมพ์ 2 ดวงต่อแผ่น ซ้าย-ขวา
 function isHalf(l) { return String(l.name).indexOf('กระปุก') === 0 && !String(l.contents || '').trim(); }
-// วันที่บนสติ๊กเกอร์เป็น พ.ศ. แบบย่อ: 07/01/2027 -> 07/01/70
-const beDate = s => String(s || '').replace(/^(\d{2}\/\d{2}\/)(\d{4})$/, (m, dm, y) => dm + String(Number(y) + 543).slice(-2));
 const LOGO = '<svg aria-hidden="true"><use href="#logo"/></svg>';
 function jarSheets(jars) {
   const half = l => `<div class="half"><b class="name">${LOGO}<span>${esc(l.name)}</span></b><div class="qr" data-code="${esc(l.packId)}"></div>
     <small>${esc(l.packId)}${l.printed ? '<span class="copy">พิมพ์ซ้ำ</span>' : ''}</small>
     <div class="info"><div>ผู้ผลิต ${esc(l.packer)}</div><div>ผู้ตรวจเช็ค ${esc(l.checker)}</div><div>หม้อที่นึ่ง ${esc(l.machine)}</div>
-    <div>ครั้งที่นึ่ง ${esc(l.cycle)}</div><div>วันผลิต ${esc(beDate(l.sterile))}</div><div class="exp">หมดอายุ ${esc(beDate(l.expiry))}</div></div></div>`;
+    <div>ครั้งที่นึ่ง ${esc(l.cycle)}</div><div>วันผลิต ${esc(l.sterile)}</div><div class="exp">หมดอายุ ${esc(l.expiry)}</div></div></div>`;
   const sorted = [...jars].sort((a, b) => String(a.packId).localeCompare(String(b.packId)));
   let html = '';
   for (let i = 0; i < sorted.length; i += 2) html += '<div class="label pair">' + sorted.slice(i, i + 2).map(half).join('') + '</div>';
@@ -967,7 +970,7 @@ function drawLabels(list) {
         <div class="list${items.length > 5 ? '' : ' one'}">${items.map((t, n) => `<div>${n + 1}. ${esc(t)}</div>`).join('')}</div></div></div>
     <div class="foot"><div>ผู้ผลิต ${esc(l.packer)}</div><div>ผู้ตรวจเช็ค ${esc(l.checker)}</div>
       <div>หม้อที่นึ่ง ${esc(l.machine)}</div><div>ครั้งที่นึ่ง ${esc(l.cycle)}</div>
-      <div class="full">วันผลิต ${esc(beDate(l.sterile))}</div><div class="full exp">หมดอายุ ${esc(beDate(l.expiry))}</div></div></div>`; }).join('') + jarSheets(list.filter(isHalf));
+      <div class="full">วันผลิต ${esc(l.sterile)}</div><div class="full exp">หมดอายุ ${esc(l.expiry)}</div></div></div>`; }).join('') + jarSheets(list.filter(isHalf));
   current = list;
   printInfo();
   fitLabels();
@@ -1082,6 +1085,10 @@ const pad = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 $('from').value = iso(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
 $('to').value = iso(new Date());
+// ช่องปฏิทินของเบราว์เซอร์แสดงเป็น ค.ศ. จึงบอก พ.ศ. กำกับไว้ใต้ช่อง
+const showBe = () => ['from', 'to'].forEach(id => $(id + 'Be').textContent = $(id).value ? 'พ.ศ. ' + beDay($(id).value) : '');
+['from', 'to'].forEach(id => $(id).oninput = showBe);
+showBe();
 
 function grid(title, head, rows) {
   const tr = (cells, tag) => '<tr>' + cells.map(c => '<' + tag + '>' + esc(c) + '</' + tag + '>').join('') + '</tr>';

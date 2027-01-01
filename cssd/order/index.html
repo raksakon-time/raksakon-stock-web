@@ -394,7 +394,7 @@ input.step-n::-webkit-inner-spin-button{-webkit-appearance:none}
           <div class="card-body">
             <div class="grid g2">
               <label class="field"><input id="by" placeholder=" " maxlength="80" autocomplete="name"><span>ชื่อผู้เบิก (ชื่อ-นามสกุล)</span></label>
-              <label class="field"><input id="need" type="date" placeholder=" "><span>วันที่ต้องการใช้</span></label>
+              <label class="field"><input id="need" type="date" placeholder=" "><span>วันที่ต้องการใช้</span><small id="needBe" style="display:block;margin:4px 16px 0;font-size:13px;font-weight:600"></small></label>
             </div>
             <div class="divider"></div>
             <div class="grid g-item">
@@ -498,12 +498,18 @@ function dialog(o) {
     s.onclick = e => { const b = e.target.closest('button'); if (!b) return; s.remove(); done(b.hasAttribute('data-ok')); };
   });
 }
+// แสดงวันที่ทุกหน้าเป็น พ.ศ. ย่อ: 07/01/2027 -> 07/01/70 (ในชีตยังเก็บเป็นวันที่จริงตามเดิม)
+const beText = s => String(s).replace(/\b(\d{2}\/\d{2}\/)(20\d\d)\b/g, (m, dm, y) => dm + String(Number(y) + 543).slice(-2));
+const be = v => typeof v === 'string' ? beText(v) : Array.isArray(v) ? v.map(be) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, be(x)])) : v;
+const beDay = v => v ? beText(v.split('-').reverse().join('/')) : '';
+// ช่องปฏิทินของเบราว์เซอร์แสดงเป็น ค.ศ. จึงบอก พ.ศ. กำกับไว้ใต้ช่อง
+const showBe = () => { $('needBe').textContent = $('need').value ? 'พ.ศ. ' + beDay($('need').value) : ''; };
 function call(fn, args, done, wait) {
   busy(true, wait || 'กำลังโหลดข้อมูล...');
-  google.script.run.withSuccessHandler(r => { busy(false); done(r); })
+  google.script.run.withSuccessHandler(r => { busy(false); done(be(r)); })
     .withFailureHandler(e => {
       busy(false);
-      const t = String(e.message || e).replace(/^Error: /, '');
+      const t = beText(e.message || e).replace(/^Error: /, '');
       if (t.indexOf('เข้าสู่ระบบใหม่') >= 0) showLogin();
       dialog({ tone:'error', title:'ไม่สำเร็จ', html:esc(t) });
     })[fn](...args);
@@ -529,7 +535,7 @@ function enter(r) {
   cart = []; key = ''; $('pass').value = ''; $('login').hidden = true; $('app').hidden = false;
   $('by').value = ''; $('note').value = ''; $('urgent').checked = false;
   $('fMonth').innerHTML = ''; $('fStatus').innerHTML = '';
-  comboReset(); apply(r); $('need').value = r.today; renderCart(); tab('new');
+  comboReset(); apply(r); $('need').value = r.today; showBe(); renderCart(); tab('new');
 }
 // มาจากระบบพัสดุพร้อมตั๋ว: เข้าหน้าเบิกได้เลย (ถ้าตั๋วหมดอายุ หน้าเข้าสู่ระบบยังอยู่ให้ใส่รหัส)
 const SSO = (function () {
@@ -543,7 +549,7 @@ if (SSO.length === 36) { token = SSO; call('apiRefresh', [token], enter, 'กำ
 
 function apply(r) {
   data = r; $('need').min = r.today;
-  $('todayChip').textContent = r.today.split('-').reverse().join('/');
+  $('todayChip').textContent = beDay(r.today);
   all('.cur-dept').forEach(e => { e.textContent = r.dept; });
   renderHist();
 }
@@ -627,6 +633,7 @@ $('cartBody').onclick = e => {
   if (b.hasAttribute('data-del')) { cart.splice(n, 1); key = ''; renderCart(); } else setQty(n, cart[n].qty + Number(b.dataset.d));
 };
 $('cartBody').onchange = e => setQty(Number(e.target.closest('tr').dataset.i), Number(e.target.value));
+$('need').addEventListener('input', showBe);
 ['by','need','urgent','note'].forEach(id => $(id).addEventListener('change', () => { key = ''; }));
 
 $('send').onclick = async () => {
@@ -636,7 +643,7 @@ $('send').onclick = async () => {
   if (!cart.length) return;
   const lines = cart.map(c => ({ id:c.id, name:c.name, qty:c.qty }));
   const yes = await dialog({ title:'ยืนยันการส่งใบเบิก?', confirm:'ส่งใบเบิก',
-    html:'ผู้เบิก: <b>' + esc(by) + '</b><br>ใช้วันที่: <b>' + $('need').value.split('-').reverse().join('/') + '</b>' + ($('urgent').checked ? ' <b>(ด่วน)</b>' : '') + '<br><br>' + lines.map(l => esc(l.name) + ' × <b>' + l.qty + '</b>').join('<br>') });
+    html:'ผู้เบิก: <b>' + esc(by) + '</b><br>ใช้วันที่: <b>' + beDay($('need').value) + '</b>' + ($('urgent').checked ? ' <b>(ด่วน)</b>' : '') + '<br><br>' + lines.map(l => esc(l.name) + ' × <b>' + l.qty + '</b>').join('<br>') });
   if (!yes) return;
   key = key || Date.now() + '-' + Math.random().toString(36).slice(2);
   call('apiSubmit', [token, { key:key, by:by, need:$('need').value, urgent:$('urgent').checked, note:$('note').value, lines:lines }], r => {
